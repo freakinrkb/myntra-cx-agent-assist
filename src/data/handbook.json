@@ -1,0 +1,302 @@
+[
+  {
+    "section": "general",
+    "title": "OTP authentication",
+    "tags": [
+      "account",
+      "OTP",
+      "authentication"
+    ],
+    "eng": "To protect your account, mandatory security verification is required. Please complete the account-verification process through our official support workflow. This is only for account ownership, not a payment or banking OTP.",
+    "hing": "Aapke account ki security ke liye mandatory verification zaroori hai. Official support workflow mein account-verification complete kijiye. Yeh sirf account ownership ke liye hai, payment ya banking OTP ke liye nahi.",
+    "action": "Probe Order ID, Packet ID, Return ID or registered number; find the target profile. Trigger the official account-verification OTP. Read only the last four digits shown by SA. If not received, resend after 30 seconds; total three attempts.",
+    "tat": "3 attempts total; 30 seconds between resend attempts.",
+    "tag": "Incident: Account###OTP SA Authentication Failure###Unable to verify\nLogin task: Account###Login issues###Account does not exist/authentication failed",
+    "source": "Handbook pp. 4–5. Hinglish is an adaptation."
+  },
+  {
+    "section": "general",
+    "title": "Call redial",
+    "tags": [
+      "call drop",
+      "CDWT",
+      "redial"
+    ],
+    "eng": "Hello, this is [Agent] calling back from Myntra Customer Support. It seems our call was disconnected. I have called back to continue our conversation regarding [issue]. Thank you for picking up.",
+    "hing": "Namaste, main [Agent] Myntra Customer Support se dobara call kar raha/rahi hoon. Hamari call disconnect ho gayi thi; [issue] ke baare mein conversation continue karne ke liye call kiya hai.",
+    "action": "Select Call Disconnected while Talking (CDWT) in Ubona. One automatic redial; if task exists, update the same incident. Use SA Call Drop only when customer-side input is pending.",
+    "tat": "One redial only; L1 has 15 seconds to act.",
+    "tag": "Incident: Other###Incomplete Call/Email###Call Drop",
+    "source": "Handbook p. 5. Do not redial when only closing/iSAT remains."
+  },
+  {
+    "section": "general",
+    "title": "Instant Cashback — general query",
+    "tags": [
+      "ICB",
+      "cashback",
+      "refund"
+    ],
+    "eng": "I understand your concern, ma’am. I will check the order and cashback offer. In some cases, when the remaining order value falls below the minimum offer requirement, the instant cashback is adjusted from the refund.",
+    "hing": "Main aapki concern samajh sakta/sakti hoon. Main order aur cashback offer check karta/karti hoon. Kuch cases mein remaining order value minimum offer requirement se kam hone par instant cashback refund se adjust hota hai.",
+    "action": "Order level > Payment Details > Calculate Refund. Share recovery and expected refund as displayed; verify exceptions before explaining recovery.",
+    "tat": "No universal TAT; use the actual case / existing task TAT.",
+    "tag": "Order###Explain this contest/marketing campaign###ICB recovery General Inquiry",
+    "source": "Handbook p. 23. Hinglish is an adaptation."
+  },
+  {
+    "section": "general",
+    "title": "Gift wrap missing",
+    "tags": [
+      "gift wrap",
+      "goodwill",
+      "service"
+    ],
+    "eng": "Certainly. I can see that the gift wrapping was paid for. I have registered a complaint specifically for the service that was not provided. You will receive an update by [task TAT].",
+    "hing": "Main dekh sakta/sakti hoon ki gift wrapping ke liye payment hua tha. Jo service provide nahi hui uske liye complaint register kar di gayi hai. Aapko [task TAT] tak update milega.",
+    "action": "Confirm product, delivery and gift-wrap charge on invoice; check existing incident. Do not promise re-wrapping, collection, re-delivery or immediate refund.",
+    "tat": "Share actual SA task TAT only.",
+    "tag": "Task: CB###Goodwill Request###Gift wrap missing",
+    "source": "Handbook p. 25. Exact incident, queue and universal TAT were not preserved."
+  },
+  {
+    "section": "general",
+    "title": "GT charges & invoice",
+    "tags": [
+      "GT",
+      "invoice",
+      "shipping"
+    ],
+    "eng": "The Goods and Transport fee is charged by the delivery partner on applicable products. Since it is paid directly to the delivery partner, it has a separate invoice and cannot be combined with the product invoice.",
+    "hing": "Goods and Transport fee applicable products par delivery partner charge karta hai. Yeh delivery partner ko direct paid hoti hai, isliye iska separate invoice hota hai aur product invoice ke saath combine nahi ho sakta.",
+    "action": "Explain it is visible at checkout and fully refundable on cancellation/return. Check current AA for invoice timing because the source notes a policy conflict.",
+    "tat": "AA update: GT invoice 24–72h after marked delivered; consignment note request: wait 48h after TL/TC escalation.",
+    "tag": "Incident: Order###Invoice Related###GT charges Enquiry",
+    "source": "Handbook p. 26. Hinglish is an adaptation."
+  },
+  {
+    "section": "general",
+    "title": "Grievance Officer",
+    "tags": [
+      "escalation",
+      "consumer forum",
+      "callback"
+    ],
+    "eng": "I understand your concern, ma’am, and apologize for the inconvenience. I have registered your grievance with the escalation team. An escalation supervisor will reach out to address your concern within 24 hours.",
+    "hing": "Main aapki concern samajh sakta/sakti hoon aur inconvenience ke liye sorry hoon. Escalation team ke saath grievance register kar diya gaya hai. Escalation supervisor 24 hours ke andar contact karega.",
+    "action": "First check whether this is a previously declined claim/request/service issue. If fresh, follow BAU by VOC. Do not promise the outcome.",
+    "tat": "24h is supervisor callback TAT, not a resolution promise.",
+    "tag": "Incident: Other###I need to talk to a supervisor###Escalation - Specific Query\nTask: Complaint###Escalation - Specific###Consumer Forum/Legal\nSelector: CONSUMER_FORUM_LEGAL",
+    "source": "Handbook p. 27. Hinglish is an adaptation."
+  },
+  {
+    "section": "general",
+    "title": "Warm transfer",
+    "tags": [
+      "transfer",
+      "L1.5",
+      "supervisor"
+    ],
+    "eng": "I understand, ma’am. I will connect you with the appropriate supervisor for further assistance. I will share the relevant concern and the actions already taken so you do not need to repeat everything.",
+    "hing": "Main aapko appropriate supervisor se connect karta/karti hoon. Main concern aur ab tak ki action details share kar dunga/dungi, taaki aapko sab kuch dobara na batana pade.",
+    "action": "Where SOP requires, warm transfer through approved workflow; share authentication, facts checked, actual action and TAT.",
+    "tat": "Use the TAT of the applicable SOP.",
+    "tag": "For out-of-skill routing in earlier training: Other###I need to talk to a supervisor###Resolution pending",
+    "source": "Handbook p. 28. Hinglish is an adaptation."
+  },
+  {
+    "section": "return",
+    "title": "Pickup timing & attempts",
+    "tags": [
+      "pickup",
+      "OFP",
+      "RID"
+    ],
+    "eng": "I understand your concern, ma’am. I can check the pickup is scheduled within [verified promise]. Please keep the product unused with tags and packaging as required.",
+    "hing": "Main aapki concern samajh sakta/sakti hoon. Pickup [verified promise] ke andar scheduled hai. Kripya product ko unused, tags aur required packaging ke saath rakhiye.",
+    "action": "Check pickup promise date, logistics and active return. Informational case: no duplicate work.",
+    "tat": "Approved FKL/Ekart: 3 days from approval; listed 3PL: 7 days. Non-approved: share SA promise date.",
+    "tag": "Incident: Return/Exchange###Where is my pickup?###Time taken for Pickup\nSA level: Return",
+    "source": "Handbook p. 10."
+  },
+  {
+    "section": "return",
+    "title": "Disputed pickup attempt",
+    "tags": [
+      "disputed pickup",
+      "no attempt",
+      "NDR"
+    ],
+    "eng": "I understand, ma’am. Could you confirm whether anyone called or visited and whether the product is still with you?",
+    "hing": "Main samajh sakta/sakti hoon. Kya koi call ya visit hua tha, aur product abhi aapke paas hai?",
+    "action": "If applicable active RID and physical handover did not occur, raise disputed pickup task. Do not use it when RID is on hold or product was physically collected.",
+    "tat": "Share actual task TAT. NDR: ask customer to confirm reattempt within 24h of remark.",
+    "tag": "Incident: Return/Exchange###I do not agree with your Pick up attempt###No Pick Up Attempt\nTask: Pick-Up###Disputed pickup###Disputing pick up attempt",
+    "source": "Handbook p. 11."
+  },
+  {
+    "section": "return",
+    "title": "Physically picked, status not updated",
+    "tags": [
+      "QC pending",
+      "picked up",
+      "refund pending"
+    ],
+    "eng": "Could you confirm when it was collected and whether the courier took the correct item?",
+    "hing": "Pickup kab hua tha aur kya courier ne sahi item collect kiya tha?",
+    "action": "If physical handover happened but SA shows failed/on hold/not picked, directly raise QC-pending task; no additional pickup request. Check WH/DC if QC TAT is breached.",
+    "tat": "Shadowfax closed-box demo: 48h from handover; FKL/Ekart open-box training: 24h. Verify logistics before applying.",
+    "tag": "Incident: Refund###Picked up - refund pending###Picked up QC pending/Status not updated\nTask: Picked Up###Refund Pending###Picked up not delivered to WH",
+    "source": "Handbook p. 12. This return issue includes refund-status tags from source."
+  },
+  {
+    "section": "return",
+    "title": "Declined RID / wrong item pickup",
+    "tags": [
+      "declined RID",
+      "wrong item",
+      "AWB"
+    ],
+    "eng": "I understand, ma’am. May I confirm which item was scheduled for pickup, which item was actually collected, and the pickup date?",
+    "hing": "Main samajh sakta/sakti hoon. Kaunsa item pickup ke liye scheduled tha, actual mein kaunsa collect hua, aur pickup date kya thi?",
+    "action": "Capture AWB if available, RID, item ID actually picked and handover facts. Retain remaining item unused/unwashed with tags intact.",
+    "tat": "Share actual task TAT.",
+    "tag": "Declined: Refund###Picked Up-Refund Pending###Picked up return id declined\nWrong/extra: Refund###Picked Up-Refund Pending###Wrong/Extra/Non Ret item picked up",
+    "source": "Handbook p. 13."
+  },
+  {
+    "section": "return",
+    "title": "Return cancellation",
+    "tags": [
+      "cancel return",
+      "OFP",
+      "self-ship"
+    ],
+    "eng": "Certainly, ma’am. May I check the current return status? The pickup is already out for pickup. If the courier arrives, please decline to hand over the product.",
+    "hing": "Zaroor. Main current return status check karta/karti hoon. Pickup out for pickup hai, isliye courier aane par product handover karne se mana kar dijiye.",
+    "action": "Action is status-driven: OFP not on hold → refuse handover; self-ship shipped → cannot cancel; RFR/Queued/LPI → attempt cancellation; raise task if required.",
+    "tat": "Share task TAT only if unable to cancel under the applicable flow.",
+    "tag": "Info/success: Return/Exchange###Pickup/Exchange serviceability/policy###Return/Exchange serviceability/policy\nUnable: Return/Exchange###Cancel my Return/Exchange###Unable to Cancel Return\nTask: Pick-Up###Return###Cancellation",
+    "source": "Handbook p. 14."
+  },
+  {
+    "section": "return",
+    "title": "Pickup & QC TAT",
+    "tags": [
+      "QC",
+      "business days",
+      "logistics"
+    ],
+    "eng": "May I confirm the pickup date and status? For this applicable non-approved return, the quality check and refund initiation may take up to [applicable TAT].",
+    "hing": "Pickup date aur status confirm kar dijiye. Is applicable non-approved return mein quality check aur refund initiation ko [applicable TAT] tak lag sakta hai.",
+    "action": "Use current logistics, pickup type and SA status. Business days include Saturday and exclude Sunday/public holidays. Approved returns have no QC.",
+    "tat": "FKL/Ekart closed: 8 business days; DEO open: within 48h; ECom open: 48h / closed: 7 business days; self-ship: 3 business days from WH receipt.",
+    "tag": "No single incident tag; check the active return and current SOP.",
+    "source": "Handbook p. 15. Table is abbreviated; search exact logistics name in the source notes before committing."
+  },
+  {
+    "section": "return",
+    "title": "Wrong Product Received",
+    "tags": [
+      "WPR",
+      "wrong item",
+      "images"
+    ],
+    "eng": "I understand how disappointing this is, ma’am. Please open Profile, Orders and select the concerned product. Select Return and the reason that a different product was delivered. Upload the required images and complete the return request.",
+    "hing": "Main samajh sakta/sakti hoon ki yeh disappointing hai. Profile > Orders mein concerned product select karke Return choose kijiye, different product delivered reason select kijiye, required images upload karke request complete kijiye.",
+    "action": "Probe expected vs actual product; check delivery, eligibility and existing return. If away, ask customer to upload images when available.",
+    "tat": "Demonstrated review: 48h after images are uploaded and complaint registered.",
+    "tag": "Exact L1–L3 tag not preserved; use current article.",
+    "source": "Handbook p. 18."
+  },
+  {
+    "section": "return",
+    "title": "Used / damaged product",
+    "tags": [
+      "UPR",
+      "DPR",
+      "wrong reason"
+    ],
+    "eng": "I understand, ma’am. To avoid an incorrect pickup reason, we need to cancel the existing request and create the return using the actual product condition.",
+    "hing": "Incorrect pickup reason avoid karne ke liye existing request cancel karke actual product condition ke saath return create karna hoga.",
+    "action": "Check existing return. If wrong reason, cancel current return or guide customer to cancel it, then create correct return. DPR requires images.",
+    "tat": "Returnable/exchangeable ROH/EOH: return/exchange period + 15 days; non-returnable/non-exchangeable: 15 days from delivery.",
+    "tag": "Incident: Return/Exchange###How do I return/exchange this item?###Incorrect Reason selected while Return creation\nSA: Item; AA / Outbound / Resolved",
+    "source": "Handbook p. 19."
+  },
+  {
+    "section": "return",
+    "title": "Return on hold / tag loop missing",
+    "tags": [
+      "ROH",
+      "tag loop",
+      "hold"
+    ],
+    "eng": "I understand, ma’am. Let me check the return status, the reason for hold and whether the product is still with you.",
+    "hing": "Main return status, hold ka reason aur product abhi aapke paas hai ya nahi check karta/karti hoon.",
+    "action": "If product is still with customer, use applicable ROH article; if physically picked, use picked-up mismatch. Do not apply A1 count rule to all cases.",
+    "tat": "If eligible approval, share applicable pickup/refund TAT; otherwise actual task TAT.",
+    "tag": "Incident: Return/Exchange###Why is my return rejected/put on hold?###Tag Loop Missing\nTask: RETURN - Return/Exchange Request - Tag Loop Missing",
+    "source": "Handbook p. 20."
+  },
+  {
+    "section": "return",
+    "title": "Full Item Missing",
+    "tags": [
+      "missing item",
+      "empty packet",
+      "7 days"
+    ],
+    "eng": "I understand, ma’am. When was it delivered? Was the packet open, damaged or resealed?",
+    "hing": "Main samajh sakta/sakti hoon. Delivery kab hui thi? Packet open, damaged ya resealed tha?",
+    "action": "Probe packet condition. Raise task when eligible; advise no return/exchange during validation and cancel existing request if present.",
+    "tat": "Complaint within 7 days of delivery; delivery date is day 0. Share actual maximum task TAT.",
+    "tag": "Incident: Delivery###Where is my Order?###Missing component\nTask: WH and Logistics###Missing Component###Full Item Missing\nSelector: Full",
+    "source": "Handbook p. 21. Source classifies it under delivery tags, but it is included as a return-related issue."
+  },
+  {
+    "section": "return",
+    "title": "Missing component / IMD",
+    "tags": [
+      "component",
+      "accessory",
+      "IMD"
+    ],
+    "eng": "I understand, ma’am. Could you confirm which accessory is missing, when the product was delivered, and whether the package was damaged or tampered with?",
+    "hing": "Kaunsa accessory missing hai, product kab deliver hua, aur package damaged ya tampered tha kya?",
+    "action": "Distinguish primary item absent (Full Item Missing), accessory absent (partial missing component), wrong product (WPR), and no parcel delivered (IMD).",
+    "tat": "Earlier notes: missing-component claim within 7 days; confirm current article for exact TAT.",
+    "tag": "Exact selector/task not preserved for partial missing or IMD; use current SOP.",
+    "source": "Handbook p. 22."
+  },
+  {
+    "section": "return",
+    "title": "ICB dispute / approved ROH",
+    "tags": [
+      "ICB",
+      "ROH",
+      "goodwill"
+    ],
+    "eng": "I understand, ma’am. I will verify the return approval, whether cashback was recovered and any existing complaint.",
+    "hing": "Main return approval, cashback recovery aur existing complaint verify karta/karti hoon.",
+    "action": "For eligible approved ROH with recovery and no existing task, raise goodwill. Verify all conditions; do not guarantee immediate refund.",
+    "tat": "Share actual task TAT only.",
+    "tag": "Incident: Refund###Goodwill Request###Goodwill - L1\nSelector: Refund: Myntra Credit; Goodwill: ICB - ROH Exception",
+    "source": "Handbook p. 24."
+  },
+  {
+    "section": "general",
+    "title": "Incident notes",
+    "tags": [
+      "notes",
+      "VOC",
+      "documentation"
+    ],
+    "eng": "I would not want to give you an incorrect commitment. The confirmed timeline is [TAT]. You can track your complaint through the Help Center on the Myntra app or website.",
+    "hing": "Main aapko incorrect commitment nahi dena chahta/chahti. Confirmed timeline [TAT] hai. Aap Myntra app ya website ke Help Center mein complaint track kar sakte hain.",
+    "action": "Record VOC, relevant dates/status, mandatory probe response, only verified action, actual TAT, emotion and required internal identifiers. Never record OTP/password.",
+    "tat": "Use the actual TAT shared, never a guessed value.",
+    "tag": "Use the disposition required by the specific issue.",
+    "source": "Handbook p. 29."
+  }
+]
