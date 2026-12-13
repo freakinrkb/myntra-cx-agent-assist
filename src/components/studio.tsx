@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CaseState, RoutingProfile, Scenario } from '../lib/types';
+import type { CaseState, Scenario } from '../lib/types';
 import { TEMPLATE_VARIABLES, defaultDocProfiles, qaProfile, serializeDocProfiles, validateDocProfiles, type DocProfile } from '../lib/templates';
 import { generateWithProfile } from '../lib/notes';
-import { QA_TOPICS, answerQaQuestion, preResolutionChecklist } from '../lib/qa';
+import { searchQuickScripts } from '../lib/quickScripts';
 import { parseKnowledgeImport, saveKnowledgePack, loadKnowledgePacks, type KnowledgeRecord } from '../lib/knowledge';
 import { SCENARIOS } from '../data/scenarios';
-import { CopyBtn, VerificationBadge } from './panels';
+import { CopyBtn } from './panels';
 import { ACCENTS, type UiSettings } from '../lib/uiSettings';
 import type { WorkspaceMode } from './views';
 
@@ -105,57 +105,33 @@ export function StudioView({ profiles, setProfiles, activeId, setActiveId, c, s,
   );
 }
 
-/* ---------------- QA Coach + Trainer ---------------- */
-export function QaView({ c, s, routingProfile, openScenario }: {
-  c: CaseState; s: Scenario; routingProfile: RoutingProfile; openScenario: (id: string) => void;
-}) {
+/* ---------------- Quick Scripts ---------------- */
+export function QuickScriptsView({ onCopied, openScenario }: { onCopied: (m: string) => void; openScenario: (id: string) => void }) {
   const [q, setQ] = useState('');
-  const [answer, setAnswer] = useState<{ text: string; topicId?: string } | null>(null);
-  const checks = preResolutionChecklist(c, s, routingProfile);
-  const ask = () => { const r = answerQaQuestion(q); setAnswer({ text: r.answer, topicId: r.topic?.id }); };
-  return (
-    <section className="qa-layout">
-      <div className="panel">
-        <h3>Ask the QA Coach</h3>
-        <p className="fineprint">Paste a QA question — answers come only from verified topics below. Unknown questions get an honest “unverified” answer, never a fabrication. Practice examples are synthetic.</p>
-        <textarea rows={3} aria-label="QA question" placeholder="e.g. false assurance se kaise bachein? / pickup OTP disclaimer kab dena hai?" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="row-end"><button type="button" className="primary-btn" onClick={ask} disabled={!q.trim()}>Answer</button></div>
-        {answer && (
-          <div className="answer-box" role="status" lang="hi-Latn">
-            {answer.text}
-            {answer.topicId && (() => { const t = QA_TOPICS.find((x) => x.id === answer.topicId); return t?.scenarioId ? <div className="row-end"><button type="button" className="copy-btn small" onClick={() => openScenario(t.scenarioId!)}>Open related scenario →</button></div> : null; })()}
-          </div>
-        )}
-        <h4>Training topics</h4>
-        <div className="chips">{QA_TOPICS.map((t) => <button key={t.id} type="button" className="chip" onClick={() => { setQ(t.title); const r = answerQaQuestion(t.title); setAnswer({ text: r.answer, topicId: t.id }); }}>{t.title}</button>)}</div>
-        <p className="fineprint">QA Coach does not fabricate performance scores and does not claim actual QA evaluations occurred.</p>
-      </div>
-      <div className="panel">
-        <h3>Pre-resolution checklist — current case</h3>
-        <p className="small muted">Scenario: <strong>{s.name}</strong> · <VerificationBadge v={s.verification} /></p>
-        <ul className="check-list">
-          {checks.map((ch) => (
-            <li key={ch.id}><span className={`check-status ${ch.status}`}>{ch.status === 'na' ? 'N/A' : ch.status}</span>
-              <span><strong>{ch.label}.</strong> <span className="muted">{ch.detail}</span></span></li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
-
-export function TrainerView({ openScenario, goPractice }: { openScenario: (id: string) => void; goPractice: () => void }) {
+  const [lang, setLang] = useState<'en' | 'hinglish'>('hinglish');
+  const list = searchQuickScripts(q);
   return (
     <section>
-      <p className="notice-line">Trainer Mode — topic briefs with Hinglish talking points grounded in verified scenarios. Mock drills live in Practice Mode and never touch live-case data.</p>
+      <p className="notice-line">Short, speakable lines for live calls. The pickup-OTP and warm-transfer scripts are <strong>mandatory where their condition applies</strong> — check the “when” line on each card. Fill [brackets] only with verified case values.</p>
+      <div className="toolbar">
+        <input type="search" aria-label="Search quick scripts" placeholder="Search scripts — hold, OTP, transfer, sorry…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="seg" role="tablist" aria-label="Script language">
+          <button type="button" className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>English</button>
+          <button type="button" className={lang === 'hinglish' ? 'on' : ''} onClick={() => setLang('hinglish')}>Hinglish</button>
+        </div>
+      </div>
+      <p className="summary">{list.length} script{list.length === 1 ? '' : 's'}</p>
+      {list.length === 0 && <p className="panel">No script matches “{q}”. Try “hold”, “OTP”, “transfer” or “sorry”.</p>}
       <div className="cards-grid">
-        {QA_TOPICS.map((t) => (
-          <article key={t.id} className="sc-card">
-            <h3>{t.title}</h3>
-            <p lang="hi-Latn">{t.hinglish}</p>
-            <div className="chips">
-              {t.scenarioId && <button type="button" className="chip" onClick={() => openScenario(t.scenarioId!)}>Related scenario</button>}
-              <button type="button" className="chip" onClick={goPractice}>Start a drill →</button>
+        {list.map((s) => (
+          <article key={s.id} className="sc-card">
+            <div className="sc-top"><h3 style={{ margin: 0 }}>{s.title}</h3>
+              {s.mandatory && <span className="badge v-needs-verification">Mandatory when applicable</span>}</div>
+            <p className="small muted">{s.when}</p>
+            <p className="script-text" lang={lang === 'hinglish' ? 'hi-Latn' : 'en'}>{lang === 'en' ? s.en : s.hinglish}</p>
+            <div className="row-end gap">
+              {s.scenarioId && <button type="button" className="copy-btn small ghost" onClick={() => openScenario(s.scenarioId!)}>Open scenario →</button>}
+              <CopyBtn text={lang === 'en' ? s.en : s.hinglish} label="Copy script" small onCopied={onCopied} />
             </div>
           </article>
         ))}

@@ -73,7 +73,7 @@ export const GUIDE_STEPS: GuideStep[] = [
     title: 'Copy each output in one click',
     body: [
       'Use the Copy buttons — or keyboard: Alt+1 SA Notes, Alt+2 UDial, Alt+3 Task Notes. “Copy All Documentation” bundles them with labels. Copying only puts text on your clipboard; paste it into Smart Assist/UDial yourself.',
-      'Press Ctrl/⌘ K anywhere for the command palette (jump to any scenario, copy notes, switch theme/profile). Training? Use Practice Mode drills and the QA Coach checklist before you resolve.',
+      'Press Ctrl/⌘ K anywhere for the command palette (jump to any scenario, copy notes, switch theme/profile). Training? Use Practice Mode drills and Quick Scripts before you resolve.',
     ],
     tip: 'After a completed warm transfer, skip the closing/iSAT pitch — the transfer script handles the goodbye.',
   },

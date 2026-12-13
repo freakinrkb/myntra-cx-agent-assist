@@ -4,7 +4,7 @@ import { SCENARIOS, scenarioById } from './data/scenarios';
 import { DEFAULT_PROFILE } from './lib/routing';
 import { SOP_INDEX } from './data/sopIndex';
 import { LiveAssist, Library, SopIndexView, TimelineView, PracticeView, ReferenceView } from './components/views';
-import { StudioView, QaView, TrainerView, SettingsView, KnowledgeImport, CommandPalette, type PaletteItem } from './components/studio';
+import { StudioView, QuickScriptsView, SettingsView, KnowledgeImport, CommandPalette, type PaletteItem } from './components/studio';
 import { DEFAULT_SETTINGS, type UiSettings } from './lib/uiSettings';
 import { VerificationBadge } from './components/panels';
 import { copyText } from './lib/copy';
@@ -13,21 +13,25 @@ import { generateWithProfile, resolvePanelText } from './lib/notes';
 import { applyTurn, undoLastTurn, freshCaseContext } from './lib/caseContext';
 import { GuideModal } from './components/guide';
 
-type View = 'live' | 'library' | 'sop' | 'studio' | 'timeline' | 'practice' | 'qa' | 'trainer' | 'settings' | 'reference' | 'favorites' | 'sources';
+type View = 'live' | 'library' | 'sop' | 'studio' | 'timeline' | 'practice' | 'scripts' | 'settings' | 'reference' | 'favorites' | 'sources';
+// Primary navigation per v3.0 audit §5 — exactly the operational regions.
 const NAV: { id: View; label: string; hint: string; icon: string }[] = [
   { id: 'live', label: 'Live Assist', hint: 'During a call', icon: '◎' },
-  { id: 'library', label: 'Knowledge Base', hint: 'Scenarios + import', icon: '▦' },
+  { id: 'library', label: 'All Scenarios', hint: 'Scenario library', icon: '▦' },
   { id: 'sop', label: 'SOP Index', hint: 'AA row index', icon: '≣' },
-  { id: 'studio', label: 'Documentation Studio', hint: 'Templates & profiles', icon: '✎' },
-  { id: 'practice', label: 'Practice Mode', hint: 'Mock drills', icon: '🎯' },
-  { id: 'qa', label: 'QA Coach', hint: 'Checklist + answers', icon: '✓' },
-  { id: 'trainer', label: 'Trainer Mode', hint: 'Topic briefs', icon: '🎓' },
-  { id: 'settings', label: 'Settings', hint: 'Theme · shortcuts', icon: '⚙' },
-  { id: 'timeline', label: 'Timeline Reference', hint: 'DT0002 pickup / QC', icon: '◷' },
-  { id: 'reference', label: 'Reference Handbook', hint: 'Original guide', icon: '📖' },
+  { id: 'timeline', label: 'TAT Reference', hint: 'DT0002 pickup / QC', icon: '◷' },
+  { id: 'scripts', label: 'Quick Scripts', hint: 'Speakable lines', icon: '✎' },
   { id: 'favorites', label: 'Favorites', hint: 'Pinned scenarios', icon: '★' },
-  { id: 'sources', label: 'Sources & Coverage', hint: 'Verification report', icon: '☰' },
+  { id: 'settings', label: 'Settings', hint: 'Theme · shortcuts', icon: '⚙' },
 ];
+// Secondary pages keep working routes (deep links) below the primary nav.
+const NAV_SECONDARY: { id: View; label: string }[] = [
+  { id: 'studio', label: 'Documentation Studio' },
+  { id: 'practice', label: 'Practice Mode' },
+  { id: 'reference', label: 'Reference Handbook' },
+  { id: 'sources', label: 'Sources & Coverage' },
+];
+const ALL_VIEWS: View[] = [...NAV.map((n) => n.id), ...NAV_SECONDARY.map((n) => n.id)];
 
 const freshCase = (scenarioId: string, language: CaseState['language'] = 'en'): CaseState => ({
   ...(freshCaseContext(scenarioId, scenarioById(scenarioId)?.sa.emotion ?? 'Concerned', language) as CaseState),
@@ -37,8 +41,13 @@ function load<T>(key: string, fallback: T): T { try { const v = localStorage.get
 function save(key: string, v: unknown) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 
 const viewFromHash = (): View => {
-  const h = location.hash.replace('#/', '').split('/')[0];
-  return (NAV.some((n) => n.id === h) ? h : 'live') as View;
+  const parts = location.hash.replace('#/', '').split('/');
+  const h = parts[0];
+  // v3.0: removed QA Coaching / Trainer routes redirect to their replacements.
+  if (h === 'qa') return 'scripts';
+  if (h === 'trainer') return 'practice';
+  if (h === 'scenario' && parts[1]) return 'live';
+  return (ALL_VIEWS.includes(h as View) ? h : 'live') as View;
 };
 
 function loadProfiles(): DocProfile[] {
@@ -109,9 +118,14 @@ export default function App() {
 
   const undoTurn = useCallback(() => setC((prev) => undoLastTurn(prev)), []);
 
+  useEffect(() => {
+    const parts = location.hash.replace('#/', '').split('/');
+    if (parts[0] === 'scenario' && parts[1] && scenarioById(decodeURIComponent(parts[1]))) setScenario(decodeURIComponent(parts[1]));
+  }, [setScenario]);
+
   /* Keyboard: palette + Alt copy shortcuts (inactive while typing, except palette itself) */
   useEffect(() => {
-    const onHash = () => setView(viewFromHash());
+    const onHash = () => { setView(viewFromHash()); const parts = location.hash.replace('#/', '').split('/'); if (parts[0] === 'scenario' && parts[1] && scenarioById(decodeURIComponent(parts[1]))) setScenario(decodeURIComponent(parts[1])); };
     window.addEventListener('hashchange', onHash);
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPaletteOpen((o) => !o); return; }
@@ -164,12 +178,13 @@ export default function App() {
     { id: 'a-mode', label: 'Cycle workspace mode', hint: 'Settings', run: () => { const order = ['detailed', 'compact', 'notes-only', 'training', 'knowledge'] as const; setUi({ ...ui, workspaceMode: order[(order.indexOf(ui.workspaceMode) + 1) % order.length] }); } },
     { id: 'a-prof', label: 'Next documentation profile', hint: docProfile.name, run: () => { const i = docProfiles.findIndex((p) => p.id === activeDocId); const n = docProfiles[(i + 1) % docProfiles.length]; setActiveDocId(n.id); onCopied(`Documentation profile: ${n.name}`); } },
     ...NAV.filter((n) => n.id !== 'live').map((n) => ({ id: `go-${n.id}`, label: `Go to ${n.label}`, hint: n.hint, run: () => go(n.id) })),
+    ...NAV_SECONDARY.map((n) => ({ id: `go2-${n.id}`, label: `Go to ${n.label}`, hint: 'More', run: () => go(n.id) })),
   ], [c, scenario, docProfile, docProfiles, activeDocId, ui, setScenario, newCall, onCopied, go, setUi, setActiveDocId]);
 
   const titles: Record<View, string> = {
-    live: 'Live Assist', library: 'Knowledge Base', sop: 'SOP Index — Agent Assist',
-    studio: 'Documentation Studio', timeline: 'Timeline Reference (DT0002)', practice: 'Practice Mode',
-    qa: 'QA Coach', trainer: 'Trainer Mode', settings: 'Settings',
+    live: 'Live Assist', library: 'All Scenarios', sop: 'SOP Index — Agent Assist',
+    studio: 'Documentation Studio', timeline: 'TAT Reference (DT0002)', practice: 'Practice Mode',
+    scripts: 'Quick Scripts', settings: 'Settings',
     reference: 'Reference Handbook (preserved)', favorites: 'Favorites', sources: 'Sources & Coverage',
   };
 
@@ -187,6 +202,11 @@ export default function App() {
             </button>
           ))}
         </nav>
+        <div className="side-more" aria-label="More pages">
+          {NAV_SECONDARY.map((n) => (
+            <button key={n.id} type="button" className={view === n.id ? 'side-more-btn on' : 'side-more-btn'} onClick={() => go(n.id)} title={n.label}>{ui.navCollapsed ? '·' : n.label}</button>
+          ))}
+        </div>
         <button type="button" className="copy-btn small ghost collapse-btn" onClick={() => setUi({ ...ui, navCollapsed: !ui.navCollapsed })} aria-label="Toggle sidebar">
           {ui.navCollapsed ? '» Expand' : '« Collapse'}
         </button>
@@ -236,8 +256,7 @@ export default function App() {
           {view === 'studio' && <StudioView profiles={docProfiles} setProfiles={setDocProfiles} activeId={activeDocId} setActiveId={setActiveDocId} c={c} s={scenario} onCopied={onCopied} />}
           {view === 'timeline' && <TimelineView onCopied={onCopied} />}
           {view === 'practice' && <PracticeView profile={profile} />}
-          {view === 'qa' && <QaView c={c} s={scenario} routingProfile={profile} openScenario={setScenario} />}
-          {view === 'trainer' && <TrainerView openScenario={setScenario} goPractice={() => go('practice')} />}
+          {view === 'scripts' && <QuickScriptsView onCopied={onCopied} openScenario={setScenario} />}
           {view === 'settings' && <SettingsView settings={ui} setSettings={setUi} profiles={docProfiles} activeDocId={activeDocId} setActiveDocId={setActiveDocId} onCopied={onCopied} />}
           {view === 'reference' && <ReferenceView onCopied={onCopied} />}
           {view === 'sources' && (

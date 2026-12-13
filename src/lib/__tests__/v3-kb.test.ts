@@ -6,7 +6,7 @@ import { CREDIT_RULES, TIMELINE_RULES } from '../dt0002';
 import { searchScenarios } from '../search';
 import { generateSANotes } from '../notes';
 import { applyTurn, freshCaseContext } from '../caseContext';
-import { answerQaQuestion } from '../qa';
+import { searchQuickScripts, QUICK_SCRIPTS } from '../quickScripts';
 import type { CaseState } from '../types';
 
 const get = (id: string) => { const s = scenarioById(id); if (!s) throw new Error(id); return s; };
@@ -99,10 +99,12 @@ describe('KB fixtures (section 6)', () => {
     expect(get('general-feedback').incident?.l2).toBe('I have feedback for you');
     expect(get('general-feedback').incident?.l3).toBe('Suggestion');
   });
-  it('QA feedback response topic answers with KB template, no metrics invented', () => {
-    const r = answerQaQuestion('qa feedback mein false assurance bola, kya bolun?');
-    expect(r.topic?.id).toMatch(/false-assurance|qa-feedback/);
-    expect(r.answer).not.toMatch(/\d+%|\d+(\.\d+)?\s*(score|rating)/i);
+  it('quick scripts cover all 12 call moments incl. mandatory OTP + transfer (v3.0 §13)', () => {
+    expect(QUICK_SCRIPTS.map((s) => s.id)).toEqual(expect.arrayContaining(['opening', 'apology', 'empathy', 'hold-request', 'hold-return', 'auth-guidance', 'pickup-otp', 'existing-followup', 'policy-explanation', 'warm-transfer', 'senior-assistance', 'closing']));
+    const otpHits = searchQuickScripts('otp');
+    expect(otpHits.map((s) => s.id)).toContain('pickup-otp');
+    expect(otpHits.find((s) => s.id === 'pickup-otp')?.when).toMatch(/3PL/);
+    expect(QUICK_SCRIPTS.every((s) => s.en && s.hinglish)).toBe(true);
   });
 });
 

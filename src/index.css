@@ -319,3 +319,8 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
 .guide-spacer{flex:1}
 .guide-done{margin-top:0}
 @media (max-width:640px){ .guide-card{padding:20px 18px 14px} .guide-card h2{font-size:1.3rem} }
+.side-more{display:flex;flex-direction:column;gap:1px;border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.side-more-btn{background:none;border:none;text-align:left;font-size:.8rem;color:var(--muted);padding:5px 10px;border-radius:6px}
+.side-more-btn:hover{background:var(--paper2);color:var(--ink)}
+.side-more-btn.on{color:var(--accent-ink);font-weight:700}
+.app-shell.collapsed .side-more-btn{text-align:center;padding:2px}
