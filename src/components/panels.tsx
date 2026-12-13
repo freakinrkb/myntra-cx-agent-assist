@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { CaseState, Scenario, Tagging } from '../lib/types';
-import { generateSANotes, generateTaskNotes, generateUDial, qaWarningsFor, resolvePanelText, shouldShowTaskNotes, PICKUP_OTP_EN, PICKUP_OTP_HINGLISH, otpGuidance } from '../lib/notes';
+import { generateTaskNotes, generateWithProfile, qaWarningsFor, resolvePanelText, shouldShowTaskNotes, PICKUP_OTP_EN, PICKUP_OTP_HINGLISH, otpGuidance } from '../lib/notes';
+import { qaProfile, type DocProfile } from '../lib/templates';
 
 import { copyText } from '../lib/copy';
 
@@ -75,18 +76,33 @@ export function ScriptPanel({ s, lang, setLang, onCopied }: { s: Scenario; lang:
   );
 }
 
+function firstDiffLine(a: string, b: string): number {
+  const al = a.split('\n'); const bl = b.split('\n');
+  for (let i = 0; i < Math.max(al.length, bl.length); i++) if (al[i] !== bl[i]) return i + 1;
+  return 0;
+}
+
 function NotePanel({ title, generated, manual, onManual, onReset, onCopied, rows }: {
   title: string; generated: string; manual?: string; onManual: (v: string) => void; onReset: () => void; onCopied?: (m: string) => void; rows?: number;
 }) {
   const { text, isDraft } = resolvePanelText(manual, generated);
+  const [past, setPast] = useState<string[]>([]);
+  const [future, setFuture] = useState<string[]>([]);
+  const edit = (v: string) => { setPast((p) => [...p.slice(-19), text]); setFuture([]); onManual(v); };
+  const undo = () => { const prev = past[past.length - 1]; if (prev === undefined) return; setFuture((f) => [text, ...f]); setPast((p) => p.slice(0, -1)); onManual(prev); };
+  const redo = () => { const nxt = future[0]; if (nxt === undefined) return; setPast((p) => [...p, text]); setFuture((f) => f.slice(1)); onManual(nxt); };
+  const diffLine = isDraft ? firstDiffLine(text, generated) : 0;
   return (
     <section className="panel note-panel" aria-label={title}>
       <div className="panel-head"><h4>{title}</h4>
         <span className={isDraft ? 'draft-chip draft' : 'draft-chip ready'}>{isDraft ? 'Draft — edited' : 'Ready to copy'}</span></div>
       <label className="sr-only" htmlFor={`note-${title}`}>{title} text</label>
       <textarea id={`note-${title}`} className="note-text mono" rows={rows ?? 4} value={text}
-        onChange={(e) => onManual(e.target.value)} spellCheck={false} />
+        onChange={(e) => edit(e.target.value)} spellCheck={false} />
+      {isDraft && diffLine > 0 && <p className="diff-note">Differs from generated version from line {diffLine}. Generated text is preserved — nothing was overwritten.</p>}
       <div className="row-end gap">
+        <button type="button" className="copy-btn small ghost" disabled={!past.length} onClick={undo} aria-label={`Undo ${title} edit`}>Undo</button>
+        <button type="button" className="copy-btn small ghost" disabled={!future.length} onClick={redo} aria-label={`Redo ${title} edit`}>Redo</button>
         {isDraft && <button type="button" className="copy-btn small ghost" onClick={onReset}>Reset to generated</button>}
         <CopyBtn text={text} label={`Copy ${title}`} onCopied={onCopied} />
       </div>
@@ -95,12 +111,14 @@ function NotePanel({ title, generated, manual, onManual, onReset, onCopied, rows
   );
 }
 
-export function DocsColumn({ c, s, patch, onCopied }: {
-  c: CaseState; s: Scenario; patch: (p: Partial<CaseState>) => void; onCopied?: (m: string) => void;
+export function DocsColumn({ c, s, patch, onCopied, docProfile }: {
+  c: CaseState; s: Scenario; patch: (p: Partial<CaseState>) => void; onCopied?: (m: string) => void; docProfile?: DocProfile;
 }) {
-  const sa = generateSANotes(c, s);
-  const udial = generateUDial(c, s);
-  const task = generateTaskNotes(c, s);
+  const prof = docProfile ?? qaProfile();
+  const docs = generateWithProfile(c, s, prof);
+  const sa = docs.sa;
+  const udial = docs.udial;
+  const task = (prof.id === 'qa-compliant' ? generateTaskNotes(c, s) : docs.task) || generateTaskNotes(c, s);
   const showTask = shouldShowTaskNotes(c, s);
   const og = otpGuidance(c, s);
   const warnings = qaWarningsFor(c, s);
@@ -122,6 +140,15 @@ export function DocsColumn({ c, s, patch, onCopied }: {
           <p className="muted">No task action selected yet. Task notes appear when a complaint/task action is marked completed (or preview on request).</p></section>
       )}
       <div className="row-end"><CopyBtn text={copyAll} label="Copy All Documentation" onCopied={onCopied} /></div>
+      <details className="panel">
+        <summary><strong>Template outputs</strong> <span className="muted small">— transfer brief · callback · escalation (profile: {prof.name})</span></summary>
+        {([['Transfer briefing', docs.transfer], ['Customer callback', docs.callback], ['Supervisor escalation', docs.escalation]] as const).map(([label, text]) => (
+          <div key={label} style={{ marginTop: 12 }}>
+            <div className="panel-head"><h4>{label}</h4><CopyBtn text={text} label={`Copy ${label}`} small onCopied={onCopied} /></div>
+            <p className="mono note-text script-text" style={{ whiteSpace: 'pre-wrap' }}>{text || '(empty — no verified values for this case)'}</p>
+          </div>
+        ))}
+      </details>
       <section className="panel qa-panel" aria-label="QA guardrails">
         <h4>QA guardrails for this case</h4>
         <ul className="qa-list">

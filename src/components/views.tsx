@@ -3,7 +3,8 @@ import type { CaseState, RoutingProfile, Scenario } from '../lib/types';
 import { ALL_ACTIONS, ACTION_LABELS } from '../lib/notes';
 import { routingFor, disambiguationQuestion, DEFAULT_PROFILE } from '../lib/routing';
 import { searchScenarios } from '../lib/search';
-import { evaluateTree } from '../lib/decision';
+import { evaluateTree, explainDecision } from '../lib/decision';
+import type { DocProfile } from '../lib/templates';
 import { SCENARIOS } from '../data/scenarios';
 import { SOP_INDEX, searchSop } from '../data/sopIndex';
 import { rulesFor, addBusinessDays, HOLIDAY_LIMITATION } from '../lib/dt0002';
@@ -13,18 +14,25 @@ import { CopyBtn, DocsColumn, TaggingBlock, VerificationBadge } from './panels';
 const EMOTIONS = ['Concerned', 'Frustrated', 'Dissatisfied', 'Calm', 'Neutral', 'Angry'];
 const PARTNERS = ['FKL', 'Ekart', 'ML', 'Shadowfax', 'ECom', 'DEO', 'Delhivery', 'DTDC', 'Other 3PL'];
 
-export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCopied }: {
+export type WorkspaceMode = 'compact' | 'detailed' | 'notes-only' | 'training' | 'knowledge';
+
+export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCopied, mode = 'detailed', docProfile, onFollowup, onUndoTurn, onNewCase }: {
   c: CaseState; s: Scenario; patch: (p: Partial<CaseState>) => void;
   setScenario: (id: string) => void; profile: RoutingProfile; setProfile: (p: RoutingProfile) => void;
   onCopied: (m: string) => void;
+  mode?: WorkspaceMode; docProfile?: DocProfile;
+  onFollowup?: (text: string) => void; onUndoTurn?: () => void; onNewCase?: () => void;
 }) {
   // Keyed by scenario id in App, so local probe/query state resets per scenario.
   const [query, setQuery] = useState(c.concern);
+  const [followup, setFollowup] = useState('');
   const [checkedProbes, setCheckedProbes] = useState<Record<number, boolean>>({});
   const [tab, setTab] = useState<'workspace' | 'docs'>('workspace');
   const hits = useMemo(() => (query.trim() ? searchScenarios(query, SCENARIOS, 6) : []), [query]);
   const routing = routingFor(s, profile);
   const branch = evaluateTree(c, s);
+  const explanation = branch ? explainDecision(c, s, branch) : null;
+  const submitFollowup = () => { if (!followup.trim()) return; onFollowup?.(followup.trim()); setFollowup(''); };
   const disamb = disambiguationQuestion(c.concern || query);
   const toggleAction = (a: (typeof ALL_ACTIONS)[number]) => {
     const has = c.completedActions.includes(a);
@@ -36,13 +44,35 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
   };
 
   return (
-    <div className="live-grid">
+    <div className={`live-grid mode-${mode}`}>
       <div className="live-main" data-tab={tab}>
         <section className="panel concern-panel">
           <label htmlFor="concern"><h3>Customer concern</h3></label>
           <textarea id="concern" rows={2} placeholder='Type or paste the concern — e.g. “pickup wala nahi aaya”, “product different mila”, “refund nahi aaya”…'
             value={query} onChange={(e) => { setQuery(e.target.value); patch({ concern: e.target.value }); }} />
-          <p className="fineprint">Case text stays in this browser tab only. Press <kbd>Ctrl/⌘ K</kbd> anywhere to jump here. Use synthetic wording in demos — never paste real customer identifiers.</p>
+          <div className="followup-row">
+            <input id="followup" aria-label="Add a follow-up to this case" placeholder='Add follow-up — e.g. “A1 mature”, “Non-flagged”, “No, it was not physically collected”, “Exchange”…'
+              value={followup} onChange={(e) => setFollowup(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); submitFollowup(); } }} />
+            <button type="button" className="copy-btn" onClick={submitFollowup} disabled={!followup.trim()}>Add follow-up</button>
+            <button type="button" className="copy-btn ghost" onClick={() => onUndoTurn?.()} disabled={!(c.turns?.length)}>Undo</button>
+            <button type="button" className="copy-btn ghost" onClick={() => onNewCase?.()}>New case</button>
+          </div>
+          <p className="fineprint">Follow-ups update THIS case (facts, corrections, completed actions) — they do not start a new search. Press <kbd>Ctrl/⌘ K</kbd> for the command palette, <kbd>Alt+1/2/3</kbd> to copy SA / UDial / Task notes. Case text stays in this tab; never paste real customer identifiers.</p>
+          {(c.turns?.length ?? 0) > 0 && (
+            <details open>
+              <summary><strong>Case timeline</strong> <span className="muted small">— {c.turns!.length} turn(s); corrections replace earlier assumptions</span></summary>
+              <ul className="turn-list">
+                {c.turns!.map((t) => (
+                  <li key={t.id}><span className="turn-kind">{t.kind.replace(/-/g, ' ')}</span>
+                    <span>“{t.text}”</span>
+                    {Object.keys(t.extracted).length > 0 && <span className="turn-facts mono">{Object.entries(t.extracted).map(([k, v]) => `${k}=${v}`).join(' · ')}</span>}
+                    {t.addedActions.length > 0 && <span className="turn-facts">✓ {t.addedActions.join(', ')}</span>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {hits.length > 0 && (
             <ul className="hits" aria-label="Scenario suggestions">
               {hits.map((h) => (
@@ -84,7 +114,7 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
           </fieldset>
         </section>
 
-        <section className="panel scenario-head">
+        <section className="panel scenario-head scenario-head-panel">
           <div className="panel-head wrap">
             <div><div className="eyebrow">{s.category} · {s.subcategory} · <span className="mono">{s.id}</span></div>
               <h2>{s.name}</h2><p className="intent">{s.intent}</p></div>
@@ -95,7 +125,7 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
           {s.utterances.length > 0 && <p className="small muted">Example utterances: {s.utterances.map((u) => `“${u}”`).join(' · ')}</p>}
         </section>
 
-        <section className="panel">
+        <section className="panel probes-panel">
           <h3>Mandatory probes</h3>
           {s.probes.length ? <ul className="probe-list">{s.probes.map((p, i) => (
             <li key={i}><label><input type="checkbox" checked={!!checkedProbes[i]} onChange={() => setCheckedProbes({ ...checkedProbes, [i]: !checkedProbes[i] })} /> {p}</label></li>
@@ -119,12 +149,21 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
               <div className={`branch ${branch.approvalAllowed ? 'ok' : ''}`} role="status">
                 <strong>{branch.title}</strong><p>{branch.guidance}</p>
                 {branch.missing.length > 0 && <p className="small">Still needed: {branch.missing.map((m) => s.decisionQuestions?.find((q) => q.id === m)?.label ?? m).join('; ')}</p>}
+                {explanation && (mode === 'training' || mode === 'detailed' || explanation.why.length > 0) && (
+                  <>
+                    <div className="why-title">Why this branch</div>
+                    <ul className="why-list">{explanation.why.map((w, i) => <li key={i}>{w}</li>)}</ul>
+                    {explanation.rejected.length > 0 && <>
+                      <div className="why-title">Alternatives rejected</div>
+                      <ul className="why-list">{explanation.rejected.map((w, i) => <li key={i}>{w}</li>)}</ul></>}
+                  </>
+                )}
               </div>
             )}
           </section>
         )}
 
-        <section className="panel">
+        <section className="panel aa-panel">
           <h3>Agent Assist article & Smart Assist steps</h3>
           {s.aaRefs.length ? <ul className="aa-list">{s.aaRefs.map((a, i) => (
             <li key={i}><span className="mono">Row {a.row}</span> — {a.titleVerified && a.title ? <><strong>{a.title}</strong> <CopyBtn text={a.title} label="Copy title" small onCopied={onCopied} /></> : <span>{a.note}</span>}{a.level ? ` · SA level: ${a.level}` : ''}</li>
@@ -168,7 +207,7 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
               <input value={c.productContext} onChange={(e) => patch({ productContext: e.target.value })} placeholder="e.g. closed-box return, tag loop detached" /></label>
           </div>
         </section>
-        <DocsColumn c={c} s={s} patch={patch} onCopied={onCopied} />
+        <DocsColumn c={c} s={s} patch={patch} onCopied={onCopied} docProfile={docProfile} />
       </aside>
     </div>
   );
