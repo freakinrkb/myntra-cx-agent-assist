@@ -1,0 +1,21 @@
+{
+  "generated": "2026-12-13",
+  "version": "3.0",
+  "priorityOrder": ["official-aa-sop", "sbr-routing-instruction", "trainer-clarification", "confirmed-operational-example", "deployed-handbook", "ai-suggestion-never-operational"],
+  "sources": [
+    { "id": "deployed-handbook-2026-12-13", "kind": "handbook", "status": "inspected", "location": "src/data/handbook.json (20 topics, verbatim snapshot of myntra-general-returns-guide.vercel.app)", "verification": "Training Example" },
+    { "id": "master-prompt-v2", "kind": "trainer-clarified-rules", "status": "supplied", "location": "routing/SBR template, 4-field SA format, QA guardrails, AA row ranges §14", "verification": "Trainer Clarified" },
+    { "id": "master-prompt-v3", "kind": "trainer-clarified-rules", "status": "supplied", "location": "2026-12-13 v3 specification (context, templates, QA coach, themes)", "verification": "Trainer Clarified" },
+    { "id": "live-call-guide-pdf", "kind": "pdf", "status": "unavailable", "verification": "Needs Verification", "note": "Not present in workspace; not inspected." },
+    { "id": "training-handbook-pdf", "kind": "pdf", "status": "unavailable", "verification": "Needs Verification", "note": "Not present; represented only via deployed handbook citations." },
+    { "id": "delivery-sop-answers-transcript", "kind": "conversation", "status": "unavailable", "verification": "Needs Verification", "note": "Only prompt-summarised rules available; historical assistant errors not treated as truth." },
+    { "id": "aa-index-complete-338", "kind": "index", "status": "partial", "verification": "Needs Verification", "note": "Only §14 ranges supplied (29 rows encoded). Complete ~338-entry index not yet provided; import via Knowledge Base when authorised." },
+    { "id": "official-aa-smart-assist", "kind": "system", "status": "not-accessed-by-design", "verification": "Needs Verification", "note": "No access to company systems. Unverified branches say 'Verify in current AA'." }
+  ],
+  "conflicts": [
+    { "id": "GT-INVOICE-TIMELINE", "status": "unresolved-manual-review", "detail": "Handbook p.26 notes conflicting GT invoice windows. Timeline marked unverified in app." },
+    { "id": "SA-FORMAT-HANDBOOK-VS-4FIELD", "status": "resolved", "resolution": "Prompt §8: 4-field SA format takes precedence in Live Assist; old format preserved only in Reference Mode. Custom profiles may add fields only when explicitly configured." },
+    { "id": "DT0002-DEMO-FIGURES", "status": "resolved", "resolution": "Training-demo figures labelled unverified; never quoted as live timelines." },
+    { "id": "ARTICLE-163-ACTION-AB", "status": "unresolved-manual-review", "detail": "Branch text not supplied; tree captures inputs, routes to live AA, never approves." }
+  ]
+}

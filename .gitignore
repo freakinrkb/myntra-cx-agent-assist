@@ -9,6 +9,13 @@ lerna-debug.log*
 
 node_modules
 dist
+
+# Confidential raw sources: never committed, never in production builds
+knowledge/raw-sources/*
+!knowledge/raw-sources/README.txt
+*.pdf
+screenshots/
+raw-sources/
 dist-ssr
 *.local
 
