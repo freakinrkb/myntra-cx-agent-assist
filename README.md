@@ -39,3 +39,12 @@ what is verified vs unverified, and deployment notes.
 Publish `dist/` to any static host (Vercel / Netlify / Cloudflare Pages / GitHub Pages).
 No environment variables. After first visit it installs as a PWA and works offline.
 Only distribute company SOP content where authorised.
+
+## v3 additions
+
+Multi-turn case context (follow-ups, corrections, undo, timeline), Documentation
+Studio with locked QA-Compliant 4-field profile + customisable profiles, command
+palette (Ctrl/⌘K, Alt+1/2/3 copy notes), QA Coach + Trainer Mode, knowledge
+import with redaction checks, graphite/violet themes (dark/light/OLED/contrast),
+collapsible sidebar and workspace modes. See docs/ARCHITECTURE.md,
+docs/DOCUMENTATION_STUDIO.md, docs/SHORTCUTS.md and docs/REPORT_V3.md.

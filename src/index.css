@@ -280,7 +280,7 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
 .var-chip:hover{border-color:var(--accent);color:var(--accent-ink)}
 .qa-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .check-list{list-style:none;margin:6px 0 0;padding:0}
-.check-list li{display:flex;gap:9px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
+.check-list li{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.9rem}
 .check-status{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:2px 8px;flex:none;border:1px solid}
 .check-status.pass{color:var(--handle);border-color:var(--handle);background:var(--handle-bg)}
 .check-status.warn{color:var(--amber);border-color:var(--amber);background:var(--amber-bg)}
@@ -294,4 +294,11 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
 .kbd-table td,.kbd-table th{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left}
 .diff-note{font-size:.8rem;color:var(--amber);margin-top:6px}
 @media (max-width:1100px){ .studio-grid,.qa-layout{grid-template-columns:1fr} }
-@media (max-width:860px){ .app-shell.collapsed{--nav-w:1fr} .app-shell.collapsed .nav-btn span{display:inline} .mode-notes-only{--docs-col:auto} }
+@media (max-width:860px){
+  .app-shell.collapsed{--nav-w:1fr}
+  .app-shell.collapsed .nav-btn span{display:inline}
+  .mode-notes-only{--docs-col:auto}
+  .collapse-btn{display:none}
+  .followup-row{flex-wrap:wrap}
+  .followup-row input{flex:1 1 100%}
+}
