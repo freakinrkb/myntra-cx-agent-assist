@@ -1,4 +1,5 @@
 import type { ActionId, CaseState, Scenario } from './types';
+import { applyVocabulary, qaProfile, renderTemplate, type DocProfile, type VarBag } from './templates';
 
 export const ACTION_LABELS: Record<ActionId, string> = {
   acknowledged: 'Concern acknowledged',
@@ -117,6 +118,65 @@ export function generateTaskNotes(c: CaseState, s: Scenario): string {
 export function resolvePanelText(manual: string | undefined, generated: string): { text: string; isDraft: boolean; hasManual: boolean } {
   if (manual !== undefined && manual !== generated) return { text: manual, isDraft: true, hasManual: true };
   return { text: manual ?? generated, isDraft: false, hasManual: manual !== undefined };
+}
+
+/* ---------- Documentation Studio profiles (v3) ---------- */
+export interface DocOutputs { sa: string; udial: string; task: string; transfer: string; callback: string; escalation: string }
+
+export function buildVars(c: CaseState, s: Scenario, p: DocProfile): VarBag {
+  const phrases = actionPhrases(c, s);
+  const styled = p.actionStyle === 'concise' ? phrases.slice(0, 2)
+    : p.actionStyle === 'detailed' ? phrases
+    : phrases;
+  let action = styled.length ? styled.join(p.actionStyle === 'detailed' ? '; ' : ', ') : 'Reviewed concern; applicable action pending.';
+  action = action.charAt(0).toUpperCase() + action.slice(1);
+  if (!action.endsWith('.')) action += '.';
+  action = applyVocabulary(action, p);
+  const vocRaw = (c.vocText.trim() || c.concern.trim() || s.sa.voc).replace(/\s+/g, ' ').trim();
+  const voc = applyVocabulary(vocRaw.endsWith('.') ? vocRaw : vocRaw + '.', p);
+  const udialFull = generateUDial(c, s);
+  const head = s.udialIssue.replace(/\.$/, '');
+  const actionShort = udialFull.startsWith(head + '. ') ? udialFull.slice(head.length + 2) : udialFull;
+  const tat = c.completedActions.includes('tatCommunicated') && c.tatCommunicatedText.trim() ? c.tatCommunicatedText.trim() : '';
+  const upper = p.capitalisation === 'upper-labels';
+  return {
+    voc, issue: applyVocabulary(s.sa.issue, p), action, actionShort,
+    emotion: c.emotion || p.defaultEmotion || s.sa.emotion,
+    sep: p.separator, customer: p.customerTerm, tat,
+    taskStatus: c.conditions.complaintStatus ?? '',
+    transferSkill: s.sa.transferSkillLabel ?? transferSkillFromScenario(s),
+    scenarioName: s.name, category: s.category, logisticsPartner: c.logisticsPartner,
+    productContext: c.productContext.trim(),
+    conditions: Object.entries(c.conditions).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join('; '),
+    verification: s.verification,
+    labelVoc: upper ? 'VOC' : 'Voc', labelIssue: upper ? 'Issue' : 'Issue',
+    labelAction: upper ? 'Action' : 'Action', labelEmotion: upper ? 'Emotion' : 'Emotion',
+  };
+}
+
+/** Generate all document types through a profile. Default (QA locked) == legacy output exactly. */
+export function generateWithProfile(c: CaseState, s: Scenario, p: DocProfile = qaProfile()): DocOutputs {
+  const vars = buildVars(c, s, p);
+  // Drop label-only lines (e.g. an empty optional TAT line) instead of showing blanks.
+  const saRendered = renderTemplate(p.saTemplate, vars);
+  const sepCore = p.separator.trim();
+  let sa = saRendered.split('\n').filter((l) => {
+    const idx = l.indexOf(sepCore);
+    return idx < 0 ? true : l.slice(idx + sepCore.length).trim().length > 0;
+  }).join('\n');
+  if (!p.allowExtraFields) {
+    const lines = sa.split('\n').filter(Boolean);
+    sa = lines.slice(0, 4).join('\n');
+  }
+  const cleanTask = renderTemplate(p.taskTemplate, vars).split('\n').filter((l) => !/:\s*$/.test(l)).join('\n');
+  return {
+    sa,
+    udial: p.udialTemplate.trim() ? renderTemplate(p.udialTemplate, vars) : generateUDial(c, s),
+    task: cleanTask,
+    transfer: renderTemplate(p.transferTemplate, vars),
+    callback: renderTemplate(p.callbackTemplate, vars),
+    escalation: renderTemplate(p.escalationTemplate, vars),
+  };
 }
 
 export function shouldShowTaskNotes(c: CaseState, s: Scenario): boolean {
