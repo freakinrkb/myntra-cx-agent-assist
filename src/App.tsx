@@ -11,6 +11,7 @@ import { copyText } from './lib/copy';
 import { defaultDocProfiles, qaProfile, validateDocProfiles, type DocProfile } from './lib/templates';
 import { generateWithProfile, resolvePanelText } from './lib/notes';
 import { applyTurn, undoLastTurn, freshCaseContext } from './lib/caseContext';
+import { GuideModal } from './components/guide';
 
 type View = 'live' | 'library' | 'sop' | 'studio' | 'timeline' | 'practice' | 'qa' | 'trainer' | 'settings' | 'reference' | 'favorites' | 'sources';
 const NAV: { id: View; label: string; hint: string; icon: string }[] = [
@@ -56,6 +57,7 @@ export default function App() {
   const [docProfiles, setDocProfilesState] = useState<DocProfile[]>(loadProfiles);
   const [activeDocId, setActiveDocIdState] = useState<string>(() => load('cx-doc-active', 'qa-compliant'));
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(() => { try { return !localStorage.getItem('cx-guide-seen'); } catch { return false; } });
   const [kbTab, setKbTab] = useState<'library' | 'reference' | 'import'>('library');
   const [toast, setToast] = useState('');
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -85,6 +87,11 @@ export default function App() {
     onCopied('New case — previous customer context cleared. Facts do not leak between cases.');
   }, [onCopied]);
 
+  const closeGuide = useCallback(() => {
+    try { localStorage.setItem('cx-guide-seen', '1'); } catch { /* private mode */ }
+    setGuideOpen(false);
+  }, []);
+
   const applyFollowup = useCallback((text: string) => {
     setC((prev) => {
       const r = applyTurn(prev, text);
@@ -110,7 +117,7 @@ export default function App() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPaletteOpen((o) => !o); return; }
       const target = e.target as HTMLElement | null;
       const typing = target && (target.tagName === 'TEXTAREA' || target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.isContentEditable);
-      if (typing || paletteOpen) return;
+      if (typing || paletteOpen || guideOpen) return;
       if (e.altKey && ['1', '2', '3'].includes(e.key)) {
         e.preventDefault();
         const docs = generateWithProfile(c, scenario, docProfile);
@@ -122,7 +129,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('keydown', onKey); };
-  }, [c, scenario, docProfile, paletteOpen, onCopied]);
+  }, [c, scenario, docProfile, paletteOpen, guideOpen, onCopied]);
 
   /* Theme / density / motion / accent / widths */
   useEffect(() => {
@@ -147,6 +154,7 @@ export default function App() {
   const paletteItems = useMemo<PaletteItem[]>(() => [
     ...SCENARIOS.map((s) => ({ id: `sc-${s.id}`, label: s.name, hint: s.category, run: () => setScenario(s.id) })),
     ...SOP_INDEX.slice(0, 40).map((r) => ({ id: `sop-${r.row}`, label: `SOP #${r.row} — ${r.exactTitle ?? r.topic}`, hint: 'SOP Index', run: () => go('sop') })),
+    { id: 'a-guide', label: 'Open getting-started guide', hint: 'Tour', run: () => setGuideOpen(true) },
     { id: 'a-new', label: 'New case (clear context)', hint: 'Action', run: newCall },
     { id: 'a-follow', label: 'Add a follow-up', hint: 'Jump to follow-up box', run: () => { go('live'); setTimeout(() => document.getElementById('followup')?.focus(), 80); } },
     { id: 'a-sa', label: 'Copy SA Notes', hint: 'Alt+1', run: () => { const docs = generateWithProfile(c, scenario, docProfile); void copyText(resolvePanelText(c.manualNotes.sa, docs.sa).text).then(() => onCopied('SA Notes copied.')); } },
@@ -182,6 +190,9 @@ export default function App() {
         <button type="button" className="copy-btn small ghost collapse-btn" onClick={() => setUi({ ...ui, navCollapsed: !ui.navCollapsed })} aria-label="Toggle sidebar">
           {ui.navCollapsed ? '» Expand' : '« Collapse'}
         </button>
+        <button type="button" className="copy-btn small ghost collapse-btn" onClick={() => setGuideOpen(true)} aria-label="Open the getting-started guide" title="Getting-started guide">
+          {ui.navCollapsed ? '?' : '? Guide'}
+        </button>
         {recent.length > 0 && (
           <div className="recent-box"><h5>Recently opened</h5>
             {recent.map((id) => { const s = scenarioById(id); return s ? <button key={id} type="button" className="recent-btn" onClick={() => setScenario(id)}>{s.name}</button> : null; })}
@@ -198,6 +209,7 @@ export default function App() {
           <div><h1>{titles[view]}</h1>
             <p className="topbar-sub">General & Returns · Handle in scope, transfer Delivery / Exchange / Refund · Profile: {docProfile.name}</p></div>
           <div className="topbar-actions">
+            <button type="button" className="copy-btn small" onClick={() => setGuideOpen(true)} aria-label="Open getting-started guide">? Guide</button>
             <button type="button" className="copy-btn small" onClick={() => setPaletteOpen(true)} aria-label="Open command palette">⌘K Commands</button>
             <button type="button" className="copy-btn small" onClick={() => setUi({ ...ui, theme: ui.theme === 'dark' ? 'light' : 'dark' })} aria-label="Toggle light/dark">{ui.theme === 'dark' ? '☀ Light' : '☾ Dark'}</button>
             <button type="button" className="copy-btn small" onClick={newCall}>New case</button>
@@ -264,6 +276,7 @@ export default function App() {
         <footer className="foot">Independent training & reference application. No Smart Assist/UDial submission, no live-call listening, no case storage beyond this tab. Favourites/recent/theme/profile/templates are local preferences only. Offline-capable PWA after first load.</footer>
       </div>
       <CommandPalette key={paletteOpen ? 'open' : 'closed'} open={paletteOpen} onClose={() => setPaletteOpen(false)} items={paletteItems} />
+      <GuideModal key={guideOpen ? 'guide-open' : 'guide-closed'} open={guideOpen} onClose={closeGuide} />
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

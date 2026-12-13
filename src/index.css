@@ -302,3 +302,20 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
   .followup-row{flex-wrap:wrap}
   .followup-row input{flex:1 1 100%}
 }
+
+/* ===== Getting-started guide ===== */
+.guide-card{width:min(640px,94vw);background:var(--paper);color:var(--ink);border:1px solid var(--line2);border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:26px 28px 20px;animation:panelIn .2s ease-out;max-height:88dvh;overflow-y:auto}
+.guide-card h2{font-size:1.55rem;margin:.2rem 0 .6rem}
+.guide-card h2:focus{outline:none}
+.guide-progress{display:flex;gap:5px;margin-bottom:16px}
+.guide-seg{height:4px;flex:1;border-radius:99px;background:var(--line)}
+.guide-seg.on{background:var(--accent)}
+.guide-body{font-size:1rem;line-height:1.65;margin:.4rem 0}
+.guide-tip{background:var(--transfer-bg);border:1px solid var(--line2);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:10px 14px;font-size:.92rem}
+.guide-dots{display:flex;gap:7px;justify-content:center;margin:16px 0 4px}
+.guide-dot{width:9px;height:9px;border-radius:50%;border:none;background:var(--line2);padding:0}
+.guide-dot.on{background:var(--accent);transform:scale(1.25)}
+.guide-actions{display:flex;align-items:center;gap:8px;margin-top:8px}
+.guide-spacer{flex:1}
+.guide-done{margin-top:0}
+@media (max-width:640px){ .guide-card{padding:20px 18px 14px} .guide-card h2{font-size:1.3rem} }
