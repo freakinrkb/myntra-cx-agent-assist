@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { searchScenarios } from '../search';
 import { SCENARIOS, scenarioById } from '../../data/scenarios';
-import { libraryGroupOf } from '../../components/views';
+import { libraryGroupOf } from '../libraryGroups';
 import { extractFacts } from '../caseContext';
 import { QUICK_SCRIPTS } from '../quickScripts';
 import { generateSANotes } from '../notes';
@@ -79,5 +79,13 @@ describe('QA Coaching removal (§2)', () => {
     const s = scenarioById('convenience-fee-dispute')!;
     const c: CaseState = { scenarioId: s.id, concern: 'free shipping par charge laga', vocText: '', emotion: 'Concerned', conditions: {}, completedActions: [], tatCommunicatedText: '', logisticsPartner: '', language: 'en', productContext: '', manualNotes: {}, showTaskPreview: false };
     expect(generateSANotes(c, s).split('\n')).toHaveLength(4);
+  });
+});
+
+describe('local date formatting (IST-safe)', () => {
+  it('formatLocalDate does not shift to previous UTC day', async () => {
+    const { formatLocalDate } = await import('../dt0002');
+    expect(formatLocalDate(new Date(2026, 11, 1, 0, 30))).toBe('2026-12-01');
+    expect(formatLocalDate(new Date(2026, 0, 5, 23, 30))).toBe('2026-01-05');
   });
 });

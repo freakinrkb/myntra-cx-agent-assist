@@ -42,9 +42,10 @@ Only distribute company SOP content where authorised.
 
 ## v3 additions
 
-Multi-turn case context (follow-ups, corrections, undo, timeline), Documentation
-Studio with locked QA-Compliant 4-field profile + customisable profiles, command
-palette (Ctrl/⌘K, Alt+1/2/3 copy notes), QA Coach + Trainer Mode, knowledge
-import with redaction checks, graphite/violet themes (dark/light/OLED/contrast),
-collapsible sidebar and workspace modes. See docs/ARCHITECTURE.md,
+Multi-turn case context (follow-ups, corrections, undo, timeline), Quick Assist
+(default compact live view) + Detailed SOP toggle, Documentation Studio with locked
+QA-Compliant 4-field profile, command palette (Ctrl/⌘K, Alt+1/2/3 copy notes),
+Quick Scripts, knowledge import with redaction checks, graphite themes
+(dark/light/OLED/contrast), collapsible sidebar. See docs/AUDIT_V4.md,
+docs/ARCHITECTURE.md,
 docs/DOCUMENTATION_STUDIO.md, docs/SHORTCUTS.md and docs/REPORT_V3.md.

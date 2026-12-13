@@ -87,6 +87,12 @@ export function rulesFor(approved: string, partner: string): TimelineRule[] {
   });
 }
 
+/** Local YYYY-MM-DD (toISOString is UTC and shifts the date in IST — never use it for display). */
+export function formatLocalDate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
 /** Business days per source convention: Saturday counts, Sunday and listed holidays do not. */
 export function addBusinessDays(start: Date, days: number, holidays: string[] = []): Date {
   const d = new Date(start); let remaining = days;

@@ -58,7 +58,11 @@ function loadProfiles(): DocProfile[] {
 
 export default function App() {
   const [view, setView] = useState<View>(viewFromHash);
-  const [c, setC] = useState<CaseState>(() => freshCase('disputed-pickup'));
+  const [c, setC] = useState<CaseState>(() => {
+    const parts = location.hash.replace('#/', '').split('/');
+    const deep = parts[0] === 'scenario' && parts[1] ? decodeURIComponent(parts[1]) : '';
+    return freshCase(deep && scenarioById(deep) ? deep : 'disputed-pickup');
+  });
   const [profile, setProfileState] = useState<RoutingProfile>(() => load('cx-profile', DEFAULT_PROFILE));
   const [favorites, setFavorites] = useState<string[]>(() => load('cx-favs', []));
   const [recent, setRecent] = useState<string[]>(() => load('cx-recent', []));
@@ -118,11 +122,6 @@ export default function App() {
 
   const undoTurn = useCallback(() => setC((prev) => undoLastTurn(prev)), []);
 
-  useEffect(() => {
-    const parts = location.hash.replace('#/', '').split('/');
-    if (parts[0] === 'scenario' && parts[1] && scenarioById(decodeURIComponent(parts[1]))) setScenario(decodeURIComponent(parts[1]));
-  }, [setScenario]);
-
   /* Keyboard: palette + Alt copy shortcuts (inactive while typing, except palette itself) */
   useEffect(() => {
     const onHash = () => { setView(viewFromHash()); const parts = location.hash.replace('#/', '').split('/'); if (parts[0] === 'scenario' && parts[1] && scenarioById(decodeURIComponent(parts[1]))) setScenario(decodeURIComponent(parts[1])); };
@@ -143,7 +142,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('keydown', onKey); };
-  }, [c, scenario, docProfile, paletteOpen, guideOpen, onCopied]);
+  }, [c, scenario, docProfile, paletteOpen, guideOpen, onCopied, setScenario]);
 
   /* Theme / density / motion / accent / widths */
   useEffect(() => {
