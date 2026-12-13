@@ -33,7 +33,7 @@ export interface Scenario {
   task?: Tagging;
   hasTask?: boolean;
   tat: { text: string; verified: boolean; source?: string };
-  scripts: { en: string; hinglish: string; shortEn?: string; irateEn?: string; irateHinglish?: string; followupEn?: string; followupHinglish?: string; transferEn?: string; transferHinglish?: string };
+  scripts: { en: string; hinglish: string; shortEn?: string; shortHinglish?: string; irateEn?: string; irateHinglish?: string; followupEn?: string; followupHinglish?: string; transferEn?: string; transferHinglish?: string };
   sa: { voc: string; issue: string; emotion: string; guideActionPhrase?: string; transferSkillLabel?: string };
   udialIssue: string;
   taskNotesHint?: string;

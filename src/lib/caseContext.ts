@@ -11,7 +11,7 @@ const isCorrectionText = (t: string) => /^\s*(no\b|nahi\b|actually|correction|ga
 
 const FACT_RULES: { re: RegExp; set: (m: RegExpMatchArray) => Record<string, string> }[] = [
   // Negations first: first-match-wins per fact key in extractFacts().
-  { re: /\bnot (?:physically )?collected|no collection|nahi collect|not picked up|product (?:is )?still with/i, set: () => ({ physicallyCollected: 'no' }) },
+  { re: /\bnot (?:physically )?collected|no collection|nahi collect|not picked up|did not collect|without collecting|bina collect|product (?:is )?still with/i, set: () => ({ physicallyCollected: 'no' }) },
   { re: /\bphysically collected|already collected|collection ho gaya|pickup ho gaya|le gaya|executive collected|collected my product|product collected\b/i, set: () => ({ physicallyCollected: 'yes' }) },
   { re: /\bA1\b/, set: () => ({ customerTier: 'A1' }) },
   { re: /\bA2\b/, set: () => ({ customerTier: 'A2' }) },

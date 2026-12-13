@@ -1,9 +1,9 @@
 :root{
   /* Light: warm paper, violet accent (customisable via Settings) */
   --bg:#f3f2f7; --paper:#ffffff; --paper2:#f6f5fa; --ink:#1d1b26; --muted:#6b677a;
-  --line:#e4e1ee; --line2:#c9c3dc; --accent:#6d4bd8; --accent-ink:#5a3bc0;
+  --line:#e7e3e3; --line2:#cfc4c4; --accent:#c21847; --accent-ink:#9d1239;
   --handle:#0e7a55; --handle-bg:#e6f5ee; --amber:#9a5b00; --amber-bg:#fdf3e0;
-  --transfer:#6d4bd8; --transfer-bg:#efeaff; --danger:#b42318; --danger-bg:#fdeceb;
+  --transfer:#2563eb; --transfer-bg:#e8effd; --danger:#b42318; --danger-bg:#fdeceb;
   --warn-bg:#fdf6e9; --radius:10px; --shadow:0 1px 2px rgba(29,27,38,.06);
   --docs-col:408px; --nav-w:252px; --pad:16px;
   color-scheme:light;
@@ -11,24 +11,24 @@
 :root[data-theme="dark"]{
   /* Default v3 direction: dark graphite + controlled violet */
   --bg:#14151a; --paper:#1c1e26; --paper2:#232532; --ink:#eceaf2; --muted:#a7a5b8;
-  --line:#2e3042; --line2:#454860; --accent:#8b7cf6; --accent-ink:#b3a6ff;
+  --line:#2e3042; --line2:#454860; --accent:#ff4d6d; --accent-ink:#fda4af;
   --handle:#3dd598; --handle-bg:#123528; --amber:#f5b64c; --amber-bg:#3a2a08;
-  --transfer:#a78bfa; --transfer-bg:#2c2547; --danger:#ff8f86; --danger-bg:#3d1a17;
+  --transfer:#7aa5ff; --transfer-bg:#1e2a4a; --danger:#ff8f86; --danger-bg:#3d1a17;
   --warn-bg:#33270c; --shadow:0 1px 2px rgba(0,0,0,.35);
   color-scheme:dark;
 }
 :root[data-theme="oled"]{
   --bg:#000; --paper:#0a0a0c; --paper2:#131316; --ink:#f5f5f7; --muted:#a1a1aa;
-  --line:#26262b; --line2:#3f3f46; --accent:#a78bfa; --accent-ink:#c4b5fd;
+  --line:#26262b; --line2:#3f3f46; --accent:#ff4d6d; --accent-ink:#fda4af;
   --handle:#34d399; --handle-bg:#022c22; --amber:#fbbf24; --amber-bg:#451a03;
-  --transfer:#a78bfa; --transfer-bg:#2e1065; --danger:#f87171; --danger-bg:#450a0a;
+  --transfer:#93c5fd; --transfer-bg:#172554; --danger:#f87171; --danger-bg:#450a0a;
   --warn-bg:#292006; --shadow:none; color-scheme:dark;
 }
 :root[data-theme="contrast"]{
   --bg:#000; --paper:#000; --paper2:#111; --ink:#fff; --muted:#e7e7e7;
   --line:#fff; --line2:#fff; --accent:#ffff00; --accent-ink:#ffff00;
   --handle:#00ff9d; --handle-bg:#00331f; --amber:#ffb000; --amber-bg:#3d2c00;
-  --transfer:#c4b5fd; --transfer-bg:#2e1065; --danger:#ff6b6b; --danger-bg:#4d0000;
+  --transfer:#93c5fd; --transfer-bg:#172554; --danger:#ff6b6b; --danger-bg:#4d0000;
   --warn-bg:#3d2c00; --shadow:none; color-scheme:dark;
 }
 :root[data-density="compact"]{ --pad:10px }
@@ -92,8 +92,8 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
 .star-btn{background:var(--paper);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-weight:600}
 .badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3px 9px;border:1px solid var(--line2);background:var(--paper2);white-space:nowrap}
 .badge.v-verified{background:var(--handle-bg);color:var(--handle);border-color:var(--handle)}
-.badge.v-trainer-clarified{background:#eef2ff;color:#3730a3;border-color:#a5b4fc}
-:root[data-theme="dark"] .badge.v-trainer-clarified{background:#1e2547;color:#c7d2fe}
+.badge.v-trainer-clarified{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+:root[data-theme="dark"] .badge.v-trainer-clarified{background:#172554;color:#bfdbfe}
 .badge.v-needs-verification{background:var(--amber-bg);color:var(--amber);border-color:var(--amber)}
 .route-pill{display:inline-block;font-size:.76rem;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid;white-space:nowrap}
 .route-HANDLE{background:var(--handle-bg);color:var(--handle);border-color:var(--handle)}
@@ -239,7 +239,7 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
 /* ===== v3 ===== */
 @keyframes panelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @keyframes factPulse{0%{background:var(--transfer-bg)}100%{background:transparent}}
-.panel,.sc-card,.sop-row{animation:panelIn .18s ease-out}
+/* no page-load card animations (v3.0 §16) — motion only on interaction surfaces */
 .brand-mark{background:var(--accent)}
 .app-shell.collapsed{--nav-w:78px}
 .app-shell.collapsed .brand div:not(.brand-mark),.app-shell.collapsed .nav-btn small,.app-shell.collapsed .nav-btn span,.app-shell.collapsed .recent-box,.app-shell.collapsed .side-foot p{display:none}
@@ -324,3 +324,7 @@ textarea{resize:vertical} kbd{font-family:ui-monospace,monospace;font-size:.78em
 .side-more-btn:hover{background:var(--paper2);color:var(--ink)}
 .side-more-btn.on{color:var(--accent-ink);font-weight:700}
 .app-shell.collapsed .side-more-btn{text-align:center;padding:2px}
+.next-action-strip{border-left:3px solid var(--accent);padding:12px 16px}
+.next-action-text{font-weight:700;margin:.15rem 0 .2rem;font-size:1.02rem}
+.mode-quick .probes-panel,.mode-quick .tree-q,.mode-quick .aa-panel .steps,.mode-quick .aa-panel .tat-line{display:none}
+.mode-quick .scenario-head-panel .muted{display:none}

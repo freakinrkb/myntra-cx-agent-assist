@@ -47,11 +47,11 @@ export function TaggingBlock({ title, tag, onCopied }: { title: string; tag?: Ta
 
 type Variant = 'standard' | 'short' | 'irate' | 'followup' | 'transfer';
 export function ScriptPanel({ s, lang, setLang, onCopied }: { s: Scenario; lang: 'en' | 'hinglish'; setLang: (l: 'en' | 'hinglish') => void; onCopied?: (m: string) => void }) {
-  const [variant, setVariant] = useState<Variant>('standard');
+  const [variant, setVariant] = useState<Variant>(s.scripts.shortEn ? 'short' : 'standard');
   const sc = s.scripts;
   const variants: { id: Variant; label: string; en?: string; hi?: string }[] = [
     { id: 'standard', label: 'Standard', en: sc.en, hi: sc.hinglish },
-    ...(sc.shortEn ? [{ id: 'short' as Variant, label: 'Short', en: sc.shortEn, hi: sc.shortEn }] : []),
+    ...(sc.shortEn ? [{ id: 'short' as Variant, label: 'Short', en: sc.shortEn, hi: sc.shortHinglish ?? sc.shortEn }] : []),
     ...(sc.irateEn ? [{ id: 'irate' as Variant, label: 'Irate customer', en: sc.irateEn, hi: sc.irateHinglish }] : []),
     ...(sc.followupEn ? [{ id: 'followup' as Variant, label: 'Follow-up', en: sc.followupEn, hi: sc.followupHinglish }] : []),
     ...(sc.transferEn ? [{ id: 'transfer' as Variant, label: 'Transfer', en: sc.transferEn, hi: sc.transferHinglish }] : []),

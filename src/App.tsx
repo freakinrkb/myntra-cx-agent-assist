@@ -152,9 +152,7 @@ export default function App() {
     root.dataset.density = ui.density;
     root.dataset.motion = ui.reducedMotion ? 'reduced' : 'auto';
     root.style.fontSize = `${ui.fontSize}px`;
-    const themeAccent = ui.theme === 'light' ? '#6d4bd8' : ui.theme === 'contrast' ? '#ffff00' : '#8b7cf6';
-    root.style.setProperty('--accent', ui.accent || themeAccent);
-    root.style.setProperty('--accent-ink', ui.accent || themeAccent);
+    root.style.setProperty('--accent', ui.accent);
     root.style.setProperty('--docs-col', `${ui.docsWidth}px`);
     root.style.setProperty('--nav-w', ui.navCollapsed ? '78px' : '252px');
   }, [ui]);
@@ -175,7 +173,7 @@ export default function App() {
     { id: 'a-ud', label: 'Copy UDial Remarks', hint: 'Alt+2', run: () => { const docs = generateWithProfile(c, scenario, docProfile); void copyText(resolvePanelText(c.manualNotes.udial, docs.udial).text).then(() => onCopied('UDial Remarks copied.')); } },
     { id: 'a-task', label: 'Copy Task Notes', hint: 'Alt+3', run: () => { const docs = generateWithProfile(c, scenario, docProfile); void copyText(resolvePanelText(c.manualNotes.task, docs.task).text).then(() => onCopied('Task Notes copied.')); } },
     { id: 'a-theme', label: 'Cycle theme', hint: 'Settings', run: () => { const order: UiSettings['theme'][] = ['dark', 'light', 'oled', 'contrast']; setUi({ ...ui, theme: order[(order.indexOf(ui.theme) + 1) % order.length] }); } },
-    { id: 'a-mode', label: 'Cycle workspace mode', hint: 'Settings', run: () => { const order = ['detailed', 'compact', 'notes-only', 'training', 'knowledge'] as const; setUi({ ...ui, workspaceMode: order[(order.indexOf(ui.workspaceMode) + 1) % order.length] }); } },
+    { id: 'a-mode', label: 'Cycle workspace mode', hint: 'Settings', run: () => { const order = ['quick', 'detailed', 'notes-only', 'training', 'knowledge'] as const; setUi({ ...ui, workspaceMode: order[((order as readonly string[]).indexOf(ui.workspaceMode) + 1) % order.length] }); } },
     { id: 'a-prof', label: 'Next documentation profile', hint: docProfile.name, run: () => { const i = docProfiles.findIndex((p) => p.id === activeDocId); const n = docProfiles[(i + 1) % docProfiles.length]; setActiveDocId(n.id); onCopied(`Documentation profile: ${n.name}`); } },
     ...NAV.filter((n) => n.id !== 'live').map((n) => ({ id: `go-${n.id}`, label: `Go to ${n.label}`, hint: n.hint, run: () => go(n.id) })),
     ...NAV_SECONDARY.map((n) => ({ id: `go2-${n.id}`, label: `Go to ${n.label}`, hint: 'More', run: () => go(n.id) })),
@@ -238,7 +236,7 @@ export default function App() {
         </header>
 
         <main className="content">
-          {view === 'live' && <LiveAssist key={scenario.id} c={c} s={scenario} patch={patch} setScenario={setScenario} profile={profile} setProfile={setProfile} onCopied={onCopied} mode={ui.workspaceMode} docProfile={docProfile} onFollowup={applyFollowup} onUndoTurn={undoTurn} onNewCase={newCall} />}
+          {view === 'live' && <LiveAssist key={scenario.id} c={c} s={scenario} patch={patch} setScenario={setScenario} profile={profile} setProfile={setProfile} onCopied={onCopied} mode={ui.workspaceMode} docProfile={docProfile} onFollowup={applyFollowup} onUndoTurn={undoTurn} onNewCase={newCall} onModeChange={(m) => setUi({ ...ui, workspaceMode: m })} />}
           {view === 'library' && (
             <section>
               <div className="chips" role="tablist" aria-label="Knowledge base sections" style={{ marginBottom: 12 }}>

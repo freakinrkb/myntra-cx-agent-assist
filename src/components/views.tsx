@@ -14,14 +14,14 @@ import { CopyBtn, DocsColumn, TaggingBlock, VerificationBadge } from './panels';
 const EMOTIONS = ['Concerned', 'Frustrated', 'Dissatisfied', 'Calm', 'Neutral', 'Angry'];
 const PARTNERS = ['FKL', 'Ekart', 'ML', 'Shadowfax', 'ECom', 'DEO', 'Delhivery', 'DTDC', 'Other 3PL'];
 
-export type WorkspaceMode = 'compact' | 'detailed' | 'notes-only' | 'training' | 'knowledge';
+export type WorkspaceMode = 'quick' | 'compact' | 'detailed' | 'notes-only' | 'training' | 'knowledge';
 
-export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCopied, mode = 'detailed', docProfile, onFollowup, onUndoTurn, onNewCase }: {
+export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCopied, mode = 'quick', docProfile, onFollowup, onUndoTurn, onNewCase, onModeChange }: {
   c: CaseState; s: Scenario; patch: (p: Partial<CaseState>) => void;
   setScenario: (id: string) => void; profile: RoutingProfile; setProfile: (p: RoutingProfile) => void;
   onCopied: (m: string) => void;
   mode?: WorkspaceMode; docProfile?: DocProfile;
-  onFollowup?: (text: string) => void; onUndoTurn?: () => void; onNewCase?: () => void;
+  onFollowup?: (text: string) => void; onUndoTurn?: () => void; onNewCase?: () => void; onModeChange?: (m: WorkspaceMode) => void;
 }) {
   // Keyed by scenario id in App, so local probe/query state resets per scenario.
   const [query, setQuery] = useState(c.concern);
@@ -114,6 +114,21 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
           </fieldset>
         </section>
 
+        <section className="panel next-action-strip" aria-label="Next action">
+          <div className="panel-head wrap">
+            <div>
+              {(() => { const essential = s.probes.find((_, i) => !checkedProbes[i]) ?? branch?.missing.map((m) => s.decisionQuestions?.find((q) => q.id === m)?.label ?? m)[0]; const next = branch ? branch.guidance.split('.')[0] + '.' : (s.steps[0] ?? 'Follow the SOP steps below.'); return (<>
+                <div className="eyebrow">Next action</div>
+                <p className="next-action-text">{next}</p>
+                {essential && <p className="small"><strong>Ask first:</strong> {essential}</p>}
+              </>); })()}
+            </div>
+            <div className="seg" role="tablist" aria-label="Workspace view">
+              <button type="button" className={mode === 'quick' ? 'on' : ''} aria-pressed={mode === 'quick'} onClick={() => onModeChange?.('quick')}>Quick Assist</button>
+              <button type="button" className={mode === 'detailed' ? 'on' : ''} aria-pressed={mode === 'detailed'} onClick={() => onModeChange?.('detailed')}>Detailed SOP</button>
+            </div>
+          </div>
+        </section>
         <section className="panel scenario-head scenario-head-panel">
           <div className="panel-head wrap">
             <div><div className="eyebrow">{s.category} · {s.subcategory} · <span className="mono">{s.id}</span></div>
@@ -181,7 +196,7 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
 
       <aside className="live-docs" data-tab={tab} aria-label="Scripts and documentation">
         <div className="mobile-tabs" role="tablist">
-          <button type="button" className={tab === 'workspace' ? 'on' : ''} onClick={() => setTab('workspace')}>Workspace</button>
+          <button type="button" className={tab === 'workspace' ? 'on' : ''} onClick={() => setTab('workspace')}>Resolution</button>
           <button type="button" className={tab === 'docs' ? 'on' : ''} onClick={() => setTab('docs')}>Script & Notes</button>
         </div>
         <section className="panel actions-panel">
@@ -214,7 +229,29 @@ export function LiveAssist({ c, s, patch, setScenario, profile, setProfile, onCo
 }
 
 /* ---------------- Library ---------------- */
-const CATEGORIES = ['All', 'General', 'Returns', 'Delivery', 'Exchange', 'Refund', 'Account', 'Escalation', 'Return on Hold', 'Wrong Product Received', 'Pickup Dispute', 'Existing Complaint', 'Task Follow-up', 'Customer Feedback'] as const;
+/* Groups follow actual customer concerns (§9), not technical labels. */
+const GROUP_SETS: Record<string, string[]> = {
+  'Account & authentication': ['otp-authentication', 'password-reset-login'],
+  'Return creation': ['return-creation-eligibility', 'wrong-size-color'],
+  'Pickup issues': ['pickup-timing', 'delayed-pickup', 'disputed-pickup', 'physically-picked-status', 'declined-rid-wrong-item-pickup', 'pickup-qc-tat-info'],
+  'Return on Hold': ['roh-tag-loop-missing', 'tag-loop-wrong', 'missing-price-tag'],
+  'Wrong, used or damaged product': ['wrong-product-received', 'upr-dpr', 'defective-post-usage', 'non-returnable-window'],
+  'Existing complaint follow-up': ['existing-complaint-followup'],
+  'Cancellation & modification': ['return-cancellation', 'order-cancellation', 'account-modification'],
+  'Offers & charges': ['icb-general', 'icb-roh-goodwill', 'bank-offer-coupon', 'gift-card-credit-supercoins', 'convenience-fee-dispute', 'platform-fee', 'gift-wrap-missing', 'gt-charges-invoice', 'invoice-request'],
+  'Customer feedback': ['general-feedback', 'seller-contact', 'product-enquiry'],
+};
+const LIBRARY_GROUPS = ['All', 'General enquiries', ...Object.keys(GROUP_SETS), 'Delivery transfers', 'Exchange transfers', 'Refund transfers', 'Escalation & special situations'];
+export function libraryGroupOf(s: Scenario): string {
+  if (s.handling === 'transfer-delivery') return 'Delivery transfers';
+  if (s.handling === 'transfer-exchange') return 'Exchange transfers';
+  if (s.handling === 'transfer-refund') return 'Refund transfers';
+  for (const [g, ids] of Object.entries(GROUP_SETS)) if (ids.includes(s.id)) return g;
+  if (s.category === 'Escalation') return 'Escalation & special situations';
+  if (s.id === 'grievance-officer' || s.id === 'senior-agent-request' || s.id === 'warm-transfer') return 'Escalation & special situations';
+  if (s.id === 'packed-delivered-status') return 'Pickup issues';
+  return 'General enquiries';
+}
 
 export function Library({ open, favorites, toggleFav, profile, mode }: {
   open: (id: string) => void; favorites: string[]; toggleFav: (id: string) => void; profile: RoutingProfile; mode: 'all' | 'fav';
@@ -223,7 +260,7 @@ export function Library({ open, favorites, toggleFav, profile, mode }: {
   const list = useMemo(() => {
     let base = q.trim() ? searchScenarios(q, SCENARIOS, 60).map((h) => h.scenario) : SCENARIOS;
     if (mode === 'fav') base = base.filter((s) => favorites.includes(s.id));
-    if (cat !== 'All') base = base.filter((s) => s.category === cat);
+    if (cat !== 'All') base = base.filter((s) => libraryGroupOf(s) === cat);
     if (handling === 'handle') base = base.filter((s) => s.handling.startsWith('reference') || s.handling === 'handle');
     if (handling === 'transfer') base = base.filter((s) => s.handling.startsWith('transfer-'));
     if (handling === 'unverified') base = base.filter((s) => s.verification === 'Needs Verification' || !s.tat.verified);
@@ -232,66 +269,109 @@ export function Library({ open, favorites, toggleFav, profile, mode }: {
   return (
     <section>
       <div className="toolbar">
-        <input type="search" aria-label="Search scenario library" placeholder="Search scenarios, Hinglish phrases, abbreviations (WPR, ROH, ICB)…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input type="search" aria-label="Search scenario library" placeholder="Search concerns — Hinglish phrases, abbreviations (WPR, ROH, ICB), AA rows…" value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Handling filter" value={handling} onChange={(e) => setHandling(e.target.value)}>
           <option value="all">Handle + Transfer</option><option value="handle">Handle only</option>
           <option value="transfer">Transfer only</option><option value="unverified">Needs verification</option>
         </select>
       </div>
-      <div className="chips row-scroll" role="tablist" aria-label="Category filter">
-        {CATEGORIES.map((x) => <button type="button" key={x} className={cat === x ? 'chip on' : 'chip'} onClick={() => setCat(x)}>{x}</button>)}
+      <div className="chips row-scroll" role="tablist" aria-label="Concern group filter">
+        {LIBRARY_GROUPS.map((x) => <button type="button" key={x} className={cat === x ? 'chip on' : 'chip'} onClick={() => setCat(x)}>{x}</button>)}
       </div>
-      <p className="summary">{list.length} scenario{list.length === 1 ? '' : 's'} · {SCENARIOS.length} in knowledge base</p>
-      {mode === 'fav' && favorites.length === 0 && <p className="panel">No favourites yet. Star a scenario in the library or Live Assist to pin it here. Favourites are stored locally — no customer data.</p>}
+      <p className="summary">{list.length} scenario{list.length === 1 ? '' : 's'} · {SCENARIOS.length} in knowledge base · grouped by customer concern</p>
+      {mode === 'fav' && favorites.length === 0 && <p className="panel">No favourites yet. Star a scenario here or in Live Assist to pin it. Favourites are stored locally — no customer data.</p>}
       <div className="cards-grid">
         {list.map((s) => {
           const r = routingFor(s, profile);
+          const aa = s.aaRefs.map((a) => a.row).filter(Boolean).join(', ');
           return (
-            <article key={s.id} className="sc-card">
-              <div className="sc-top"><span className="eyebrow">{s.category}</span>
+            <article key={s.id} className="sc-card sc-card-slim">
+              <div className="sc-top"><span className="eyebrow">{libraryGroupOf(s)}</span>
                 <button type="button" className="star" aria-label={favorites.includes(s.id) ? 'Remove favourite' : 'Add favourite'} onClick={() => toggleFav(s.id)}>{favorites.includes(s.id) ? '★' : '☆'}</button></div>
               <h3>{s.name}</h3><p className="muted small">{s.intent}</p>
-              <div className="badge-row"><span className={`route-pill route-${r.outcome}`}>{r.label}</span><VerificationBadge v={s.verification} /></div>
+              <div className="badge-row"><span className={`route-pill route-${r.outcome}`}>{r.label}</span>
+                {aa && <span className="mono small muted">AA row {aa}</span>}</div>
               <button type="button" className="open-btn" onClick={() => open(s.id)}>Open in Live Assist →</button>
             </article>
           );
         })}
       </div>
-      {list.length === 0 && <p className="panel">No matching scenario. Try a shorter phrase or a Hinglish synonym (“galat”, “nahi aaya”).</p>}
+      {list.length === 0 && <p className="panel">No matching scenario. Try a shorter phrase — e.g. “galat”, “nahi aaya”, “tag loop” — or an AA row number.</p>}
     </section>
   );
 }
 
 /* ---------------- SOP Index ---------------- */
+const SOP_PAGE = 25;
 export function SopIndexView({ open, onCopied }: { open: (id: string) => void; onCopied: (m: string) => void }) {
   const [q, setQ] = useState('');
-  const rows = searchSop(q);
+  const [saFilter, setSaFilter] = useState('all');
+  const [verFilter, setVerFilter] = useState('all');
+  const [favOnly, setFavOnly] = useState(false);
+  const [showAll, setShowAll] = useState(false);
+  const [favs, setFavs] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('cx-sop-favs') ?? '[]'); } catch { return []; } });
+  const [recentRows, setRecentRows] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('cx-sop-recent') ?? '[]'); } catch { return []; } });
+  const touchRecent = (row: string) => setRecentRows((r) => { const n = [row, ...r.filter((x) => x !== row)].slice(0, 6); try { localStorage.setItem('cx-sop-recent', JSON.stringify(n)); } catch { /* noop */ } return n; });
+  const toggleFav = (row: string) => setFavs((f) => { const n = f.includes(row) ? f.filter((x) => x !== row) : [row, ...f]; try { localStorage.setItem('cx-sop-favs', JSON.stringify(n)); } catch { /* noop */ } return n; });
+  const saLevels = useMemo(() => [...new Set(SOP_INDEX.map((r) => r.saLevel).filter(Boolean) as string[])].sort(), []);
+  const rows = useMemo(() => {
+    let base = searchSop(q);
+    if (saFilter !== 'all') base = base.filter((r) => (r.saLevel ?? '').includes(saFilter));
+    if (verFilter === 'exact') base = base.filter((r) => r.titleVerified);
+    if (verFilter === 'topic') base = base.filter((r) => !r.titleVerified);
+    if (favOnly) base = base.filter((r) => favs.includes(r.row));
+    return base;
+  }, [q, saFilter, verFilter, favOnly, favs]);
+  const visible = showAll || q.trim() ? rows : rows.slice(0, SOP_PAGE);
   return (
     <section>
-      <p className="notice-line">Index rows are from the supplied prompt (§14) and handbook — <strong>exact AA titles were not supplied for most rows</strong>, so they are marked “Verify exact title”. An index row number is <em>not</em> an official internal article ID. No title has been invented.</p>
-      <input type="search" className="wide-input" aria-label="Search SOP index" placeholder="Search row number, topic, abbreviation (ICB, ROH, WPR)…" value={q} onChange={(e) => setQ(e.target.value)} />
-      <p className="summary">{rows.length} of {SOP_INDEX.length} index entries</p>
+      <p className="notice-line">Rows are original index numbers from the supplied KB crosswalk — <strong>an index row number is not an official article ID</strong>. Literal titles are marked; topic labels need exact-title verification in current AA.</p>
+      {recentRows.length > 0 && (
+        <div className="chips" style={{ marginBottom: 8 }}>
+          <span className="small muted">Recently accessed:</span>
+          {recentRows.map((row) => { const r = SOP_INDEX.find((x) => x.row === row); return r ? <button key={row} type="button" className="chip" onClick={() => setQ(`#${row}`)}>{r.exactTitle ?? r.topic}</button> : null; })}
+        </div>
+      )}
+      <div className="toolbar">
+        <input type="search" aria-label="Search SOP index" placeholder="Search title, row number (40), abbreviation (ICB, ROH, WPR)…" value={q} onChange={(e) => { setQ(e.target.value); setShowAll(false); }} />
+        <select aria-label="SA level filter" value={saFilter} onChange={(e) => setSaFilter(e.target.value)}>
+          <option value="all">All SA levels</option>
+          {saLevels.map((l) => <option key={l} value={l}>{l}</option>)}
+        </select>
+        <select aria-label="Title verification filter" value={verFilter} onChange={(e) => setVerFilter(e.target.value)}>
+          <option value="all">Exact + topic rows</option><option value="exact">Exact titles only</option><option value="topic">Topic labels only</option>
+        </select>
+        <button type="button" className={favOnly ? 'chip on' : 'chip'} onClick={() => setFavOnly(!favOnly)} aria-pressed={favOnly}>★ Favourites</button>
+      </div>
+      <p className="summary">{rows.length} of {SOP_INDEX.length} index entries{(!showAll && !q.trim()) ? ` — showing first ${visible.length}` : ''}</p>
+      {rows.length === 0 && (
+        <p className="panel">No article matches. Try a row number (e.g. 40), an abbreviation (WPR, ROH, ICB), or clear the SA-level / favourites filters.</p>
+      )}
       <div className="sop-table" role="table" aria-label="Agent Assist index">
-        {rows.map((r) => (
+        {visible.map((r) => (
           <article key={r.row} className="sop-row" role="row">
             <span className="mono sop-row-num">#{r.row}</span>
             <div className="sop-main">
               <strong>{r.exactTitle ?? r.topic}</strong>
               {!r.exactTitle && <span className="badge v-needs-verification">Verify exact title in AA</span>}
-              {r.exactTitle && <span className="badge v-training-example">Handbook-sourced</span>}
+              {r.exactTitle && <span className="badge v-training-example">KB literal title</span>}
               <p className="small muted">{r.note}{r.saLevel ? ` · SA level: ${r.saLevel}` : ''}{r.aliases.length ? ` · Aliases: ${r.aliases.join(', ')}` : ''}</p>
               <div className="chips">{r.scenarioIds.map((id) => {
                 const sc = SCENARIOS.find((x) => x.id === id);
-                return sc ? <button type="button" key={id} className="chip" onClick={() => open(id)}>{sc.name}</button> : null;
+                return sc ? <button type="button" key={id} className="chip" onClick={() => { touchRecent(r.row); open(id); }}>{sc.name}</button> : null;
               })}</div>
             </div>
             <div className="sop-actions">
-              <CopyBtn text={r.exactTitle ?? r.topic} label="Copy title/topic" small onCopied={onCopied} />
+              <button type="button" className="copy-btn small ghost" aria-label={favs.includes(r.row) ? 'Remove article favourite' : 'Favourite article'} onClick={() => toggleFav(r.row)}>{favs.includes(r.row) ? '★ Favourited' : '☆ Favourite'}</button>
+              <CopyBtn text={r.exactTitle ?? r.topic} label="Copy title/topic" small onCopied={(m) => { touchRecent(r.row); onCopied(m); }} />
               <CopyBtn text={[r.topic, ...r.aliases, `row ${r.row}`].join(' ')} label="Copy keywords" small onCopied={onCopied} />
             </div>
           </article>
         ))}
       </div>
+      {!showAll && !q.trim() && rows.length > SOP_PAGE && (
+        <div className="row-end"><button type="button" className="copy-btn" onClick={() => setShowAll(true)}>Show all {rows.length} entries</button></div>
+      )}
     </section>
   );
 }
@@ -303,7 +383,25 @@ export function TimelineView({ onCopied }: { onCopied: (m: string) => void }) {
   const [start, setStart] = useState('2026-12-11');
   const [days, setDays] = useState(8);
   const [holidays, setHolidays] = useState('');
-  const rows = rulesFor(approved, partner);
+  const [boxType, setBoxType] = useState('all');
+  const [stageFocus, setStageFocus] = useState('all');
+  const [payMethod, setPayMethod] = useState('Card');
+  const [initiationDate, setInitiationDate] = useState('');
+  const rows = rulesFor(approved, partner).filter((r) => {
+    if (boxType === 'open') return /open box|\bOB\b/i.test(r.label) || !/box/i.test(r.label);
+    if (boxType === 'closed') return /closed box|\bCB\b/i.test(r.label) || !/box/i.test(r.label);
+    return true;
+  });
+  const creditRule = CREDIT_RULES.find((r) => r.method === payMethod);
+  const creditComputed = (() => {
+    if (!creditRule || !initiationDate) return '';
+    const m = creditRule.credit.match(/^(\d+)/);
+    if (!m) return `${creditRule.credit} from initiation (see reference text)`;
+    const d = new Date(initiationDate + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return '';
+    const hols = holidays.split(/[\s,]+/).filter(Boolean);
+    return addBusinessDays(d, Number(m[1]) - 1, hols).toISOString().slice(0, 10);
+  })();
   const computed = (() => {
     const d = new Date(start + 'T00:00:00');
     if (Number.isNaN(d.getTime())) return '';
@@ -319,19 +417,28 @@ export function TimelineView({ onCopied }: { onCopied: (m: string) => void }) {
           <datalist id="tl-partners">{PARTNERS.map((p) => <option key={p} value={p} />)}</datalist></label>
         <label>Start date<input type="date" value={start} onChange={(e) => setStart(e.target.value)} /></label>
         <label>Business days to add<input type="number" min={0} max={31} value={days} onChange={(e) => setDays(Number(e.target.value))} /></label>
+        <label>Box type<select value={boxType} onChange={(e) => setBoxType(e.target.value)}><option value="all">Open or closed</option><option value="open">Open box</option><option value="closed">Closed box</option></select></label>
+        <label>Stage to focus<select value={stageFocus} onChange={(e) => setStageFocus(e.target.value)}><option value="all">All stages (kept separate)</option><option value="pickup">Pickup promise</option><option value="qc">QC / warehouse</option><option value="initiation">Refund initiation</option><option value="credit">Refund credit</option></select></label>
+        <label>Payment method (credit stage)<select value={payMethod} onChange={(e) => setPayMethod(e.target.value)}>{CREDIT_RULES.map((r) => <option key={r.method} value={r.method}>{r.method}</option>)}</select></label>
+        <label>Verified initiation date<input type="date" value={initiationDate} onChange={(e) => setInitiationDate(e.target.value)} /></label>
         <label className="wide">Public holidays to exclude (YYYY-MM-DD, comma separated — optional)
           <input value={holidays} onChange={(e) => setHolidays(e.target.value)} placeholder="No holiday calendar was supplied — enter dates if your site publishes them" /></label>
       </div>
       <p className="panel mono">Result: {start} + {days} business days (Sat counts, Sun/holidays excluded) = <strong>{computed}</strong></p>
       <p className="fineprint">{HOLIDAY_LIMITATION}</p>
+      {creditRule && (
+        <p className="panel mono">Credit stage — {creditRule.method}: {creditRule.credit}
+          {initiationDate ? <> · initiated {initiationDate} (day 1) → reference credit date <strong>{creditComputed}</strong> (business-day calc; verify in SA)</> : ' · enter the verified initiation date to compute the reference credit date'}
+        </p>
+      )}
       <div className="cards-grid">
         {rows.map((r) => (
           <article key={r.id} className="sc-card">
             <h3>{r.label}</h3>
             <dl className="stage-list">
-              <div><dt>Pickup</dt><dd>{r.pickup ?? 'Verify in current AA'}</dd></div>
-              <div><dt>QC</dt><dd>{r.qc ?? 'Verify in current AA'}</dd></div>
-              <div><dt>Refund initiation</dt><dd>{r.initiation ?? 'Verify in current AA'}</dd></div>
+              {(stageFocus === 'all' || stageFocus === 'pickup') && <div><dt>Pickup</dt><dd>{r.pickup ?? 'Verify in current AA'}</dd></div>}
+              {(stageFocus === 'all' || stageFocus === 'qc') && <div><dt>QC</dt><dd>{r.qc ?? 'Verify in current AA'}</dd></div>}
+              {(stageFocus === 'all' || stageFocus === 'initiation') && <div><dt>Refund initiation</dt><dd>{r.initiation ?? 'Verify in current AA'}</dd></div>}
               <div><dt>Refund credit</dt><dd>{r.credit ?? 'Verify in current AA'}</dd></div>
             </dl>
             <p className="small muted">{r.source} {r.verified ? '' : '— UNVERIFIED demo/training figure.'}</p>

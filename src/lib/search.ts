@@ -36,8 +36,13 @@ const ABBREV: Record<string, string[]> = {
 };
 
 /** Intent-first rules: checked before generic scoring. Returns scenario ids to boost. */
-const INTENT_RULES: { test: RegExp; boost: string[]; exclude?: string[]; weight?: number }[] = [
+const INTENT_RULES: { test: RegExp; boost: string[]; exclude?: string[]; weight?: number; penalty?: string[] }[] = [
   { test: /(collected|pickup ho gaya|le gaya|handover).*(refund|paisa)/i, boost: ['refund-pending'] },
+  // Negation/fact distinctions (v3.0 §6): visited-but-not-collected is NOT physical pickup.
+  { test: /(came|visited|visit|aaya).{0,40}(did not collect|not collected|without collecting|bina collect|collect nahi|neither (item|product|one) collected)/i, boost: ['delayed-pickup', 'disputed-pickup'], penalty: ['physically-picked-status', 'refund-pending', 'declined-rid-wrong-item-pickup'] },
+  { test: /neither (item|product|one) (was )?collected|collected neither/i, boost: ['disputed-pickup'], penalty: ['declined-rid-wrong-item-pickup', 'physically-picked-status'] },
+  // Refund mentioned but pickup completion is the ask -> pickup branch, not Refund skill.
+  { test: /refund.{0,60}(pickup (complete|karna|pending|not done|ho jaye)|collect (karna|complete|ho jaye))|(pickup (complete|karna|pending|not done)).{0,40}refund/i, boost: ['delayed-pickup', 'pickup-timing', 'disputed-pickup'], penalty: ['refund-pending'] },
   { test: /pickup.*(nahi aaya|not.*com|no visit|aaya nahi)|pickup wala nahi aaya/i, boost: ['delayed-pickup', 'disputed-pickup'] },
   { test: /(marked delivered|delivered dikha|delivered show).*(nahi|not received|didn)/i, boost: ['imd-marked-delivered'] },
   { test: /(different product|wrong (product|brand|item)|galat product|product different mila)/i, boost: ['wrong-product-received'] },
@@ -48,8 +53,8 @@ const INTENT_RULES: { test: RegExp; boost: string[]; exclude?: string[]; weight?
   { test: /seller se connect|connect.*seller|seller.*baat/i, boost: ['seller-contact'] },
   { test: /otp.*(nahi|not received|failure|fail)/i, boost: ['otp-authentication'] },
   { test: /existing (auto )?task|auto.*task/i, boost: ['existing-complaint-followup'] },
-  { test: /wpr.*(approved|pickup)/i, boost: ['existing-complaint-followup', 'wrong-product-received'] },
-  { test: /(approved|aadha|pending).*(pickup|picked).*(not|pending|nahi)|approved pickup/i, boost: ['existing-complaint-followup', 'pickup-timing'], weight: 95 },
+  { test: /wpr.*(approv|pickup)/i, boost: ['existing-complaint-followup', 'wrong-product-received'] },
+  { test: /(approv\w*|pending).{0,50}(pickup|picked).{0,40}(not|nahi|pending)|approv\w* pickup/i, boost: ['existing-complaint-followup', 'pickup-timing'], weight: 95 },
   { test: /convenience|platform fee|free shipping.*charge/i, boost: ['convenience-fee-dispute'] },
   { test: /cancelled.*delivered|packed.*delivered.*status|status not updated/i, boost: ['packed-delivered-status'] },
 ];
@@ -114,6 +119,7 @@ export function searchScenarios(query: string, scenarios: Scenario[], limit = 8)
     }
     for (const rule of INTENT_RULES) {
       if (rule.test.test(query) && rule.boost.includes(s.id)) { score += rule.weight ?? 45; reasons.add('Intent rule'); }
+      if (rule.test.test(query) && rule.penalty?.includes(s.id)) { score -= 50; reasons.add('Negation/fact rule'); }
     }
     if (score > 0) hits.push({ scenario: s, score, reasons: [...reasons] });
   }

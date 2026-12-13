@@ -11,7 +11,7 @@ export interface UiSettings {
   workspaceMode: WorkspaceMode;
 }
 export const DEFAULT_SETTINGS: UiSettings = {
-  theme: 'dark', accent: '#8b7cf6', fontSize: 15, density: 'comfortable',
-  reducedMotion: false, navCollapsed: false, docsWidth: 408, workspaceMode: 'detailed',
+  theme: 'dark', accent: '#e11d48', fontSize: 15, density: 'comfortable',
+  reducedMotion: false, navCollapsed: false, docsWidth: 408, workspaceMode: 'quick',
 };
-export const ACCENTS = ['#8b7cf6', '#c21847', '#0e7a55', '#d97706', '#2563eb', '#db2777'];
+export const ACCENTS = ['#e11d48', '#2563eb', '#0e7a55', '#6d4bd8', '#d97706', '#db2777'];

@@ -209,7 +209,7 @@ export function SettingsView({ settings, setSettings, profiles, activeDocId, set
       <div className="panel">
         <h3>Workspace</h3>
         <label>Workspace mode<select value={settings.workspaceMode} onChange={(e) => set({ workspaceMode: e.target.value as WorkspaceMode })}>
-          <option value="compact">Compact Live</option><option value="detailed">Detailed Investigation</option>
+          <option value="quick">Quick Assist (default, live calls)</option><option value="detailed">Detailed SOP View</option>
           <option value="notes-only">Notes Only</option><option value="training">Training</option><option value="knowledge">Knowledge Review</option></select></label>
         <label style={{ display: 'flex', gap: 8, marginTop: 10 }}><input type="checkbox" style={{ width: 'auto' }} checked={settings.navCollapsed} onChange={(e) => set({ navCollapsed: e.target.checked })} /> Collapse sidebar to icon rail</label>
         <h4>Output panel width: {settings.docsWidth}px</h4>

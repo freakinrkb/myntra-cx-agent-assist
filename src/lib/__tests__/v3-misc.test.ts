@@ -23,7 +23,8 @@ describe('platform guarantees (tests 22-30)', () => {
   });
   it('default theme is dark graphite; settings serialize for persistence (27,28)', () => {
     expect(DEFAULT_SETTINGS.theme).toBe('dark');
-    expect(DEFAULT_SETTINGS.accent).toBe('#8b7cf6');
+    expect(DEFAULT_SETTINGS.workspaceMode).toBe('quick');
+    expect(DEFAULT_SETTINGS.accent).toBe('#e11d48');
     const round = JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, theme: 'oled' as const }));
     expect(round.theme).toBe('oled');
     expect(css).toContain('[data-theme="oled"]');
