@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './',
   plugins: [react()],
   test: { environment: 'node', include: ['src/**/*.{test,spec}.{ts,tsx}'] },
 } as never)

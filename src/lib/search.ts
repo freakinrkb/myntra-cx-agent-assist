@@ -36,12 +36,12 @@ const ABBREV: Record<string, string[]> = {
 };
 
 /** Intent-first rules: checked before generic scoring. Returns scenario ids to boost. */
-const INTENT_RULES: { test: RegExp; boost: string[]; exclude?: string[] }[] = [
+const INTENT_RULES: { test: RegExp; boost: string[]; exclude?: string[]; weight?: number }[] = [
   { test: /(collected|pickup ho gaya|le gaya|handover).*(refund|paisa)/i, boost: ['refund-pending'] },
   { test: /pickup.*(nahi aaya|not.*com|no visit|aaya nahi)|pickup wala nahi aaya/i, boost: ['delayed-pickup', 'disputed-pickup'] },
   { test: /(marked delivered|delivered dikha|delivered show).*(nahi|not received|didn)/i, boost: ['imd-marked-delivered'] },
   { test: /(different product|wrong (product|brand|item)|galat product|product different mila)/i, boost: ['wrong-product-received'] },
-  { test: /tag loop (galat|wrong|missing)/i, boost: ['tag-loop-wrong', 'roh-tag-loop-missing'] },
+  { test: /tag (loop )?(galat|wrong|missing|mismatch|number mismatch|unreadable)/i, boost: ['tag-loop-wrong', 'roh-tag-loop-missing'] },
   { test: /exchange.*cancel/i, boost: ['exchange-cancelled'] },
   { test: /refund (nahi aaya|not received|pending)/i, boost: ['refund-pending', 'refund-transaction-failure'] },
   { test: /senior se baat|supervisor|senior agent/i, boost: ['senior-agent-request', 'grievance-officer'] },
@@ -49,6 +49,9 @@ const INTENT_RULES: { test: RegExp; boost: string[]; exclude?: string[] }[] = [
   { test: /otp.*(nahi|not received|failure|fail)/i, boost: ['otp-authentication'] },
   { test: /existing (auto )?task|auto.*task/i, boost: ['existing-complaint-followup'] },
   { test: /wpr.*(approved|pickup)/i, boost: ['existing-complaint-followup', 'wrong-product-received'] },
+  { test: /(approved|aadha|pending).*(pickup|picked).*(not|pending|nahi)|approved pickup/i, boost: ['existing-complaint-followup', 'pickup-timing'], weight: 95 },
+  { test: /convenience|platform fee|free shipping.*charge/i, boost: ['convenience-fee-dispute'] },
+  { test: /cancelled.*delivered|packed.*delivered.*status|status not updated/i, boost: ['packed-delivered-status'] },
 ];
 
 function norm(s: string): string {
@@ -110,7 +113,7 @@ export function searchScenarios(query: string, scenarios: Scenario[], limit = 8)
       }
     }
     for (const rule of INTENT_RULES) {
-      if (rule.test.test(query) && rule.boost.includes(s.id)) { score += 45; reasons.add('Intent rule'); }
+      if (rule.test.test(query) && rule.boost.includes(s.id)) { score += rule.weight ?? 45; reasons.add('Intent rule'); }
     }
     if (score > 0) hits.push({ scenario: s, score, reasons: [...reasons] });
   }

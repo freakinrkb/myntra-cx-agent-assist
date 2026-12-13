@@ -1,6 +1,6 @@
 /* Offline cache for the static app shell. Zero-cost: no network calls beyond same-origin assets. */
-const CACHE = 'cx-agent-assist-v1';
-const CORE = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CACHE = 'cx-agent-assist-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
         const copy = res.clone();
         if (res.ok) caches.open(CACHE).then((c) => c.put(e.request, copy));
         return res;
-      }).catch(() => caches.match('/index.html'));
+      }).catch(() => caches.match('./index.html'));
     })
   );
 });

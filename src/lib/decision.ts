@@ -48,27 +48,68 @@ export function evaluateDelayedPickup(c: CaseState): BranchResult {
   return { title: 'Time taken for pickup', approvalAllowed: false, missing: [], guidance: 'Pickup is within promise. Use the informational “time taken for pickup” branch and share the SA promise date.' };
 }
 
-/** Tag-loop tree (prompt §15, Article 163 Action A/B — details unverified in supplied source). */
+const SPECIAL_BRANDS = ['nike', 'birkenstock', 'adidas', 'adidas originals', 'mli'];
+export function isSpecialBrand(brand: string | undefined): boolean {
+  if (!brand) return false;
+  const b = brand.toLowerCase();
+  return SPECIAL_BRANDS.some((x) => b.includes(x));
+}
+
+/**
+ * Tag-loop trees per KB §4.6 (conversation-derived, verify in current AA):
+ * - AA 161 missing/damaged/detached: A1 + mature + non-flagged + relevant exceptions <= 3
+ *   -> approve under supported branch; otherwise task branch.
+ * - AA 163 wrong/unreadable: special brands (Nike/Birkenstock/Adidas/MLI) -> Action A
+ *   directly (raise task, no direct approval). Attached: Early/New -> A; Mature A2/A3 -> A;
+ *   Mature A1 flagged -> A; Mature A1 non-flagged -> Action B (create/close task, approve
+ *   claim/RID as authorised). Detached -> AA 162 / damaged-detached branches, not 163 A/B.
+ * The <=3 exception-count rule from 161 must NOT be imported into 163.
+ */
 export function evaluateTagLoop(c: CaseState, variant: 'missing' | 'wrong'): BranchResult {
-  const k = variant === 'missing'
-    ? ['productWithCustomer', 'tagState', 'customerTenure', 'customerTier', 'pinFlagged', 'existingTask', 'brandSpecial']
-    : ['productWithCustomer', 'tagState', 'customerTenure', 'customerTier', 'pinFlagged', 'existingTask', 'brandSpecial'];
-  const missing = answered(c, k);
   const g = c.conditions;
+  const base = ['productWithCustomer', 'tagState', 'customerTenure', 'customerTier', 'pinFlagged', 'existingTask'];
+  const k = variant === 'missing' ? [...base, 'prevExceptions'] : [...base, 'brandGroup'];
+  const missing = answered(c, k);
   if (g.productWithCustomer === 'no')
     return { title: 'Physical pickup discrepancy', approvalAllowed: false, missing,
       guidance: 'Product is no longer with the customer. Use the picked-up mismatch / physical pickup branch, not the reactive ROH approval branch.' };
   if (g.existingTask === 'yes')
     return { title: 'Existing parent task follow-up', approvalAllowed: false, missing,
       guidance: 'An existing incident/task exists. Follow the existing-task branch; do not create a duplicate approval request.' };
+  if (variant === 'wrong' && g.tagState === 'detached')
+    return { title: 'Detached tag — not Article 163 Action A/B', approvalAllowed: false, missing,
+      guidance: 'Tag is detached. Use AA 162 (detached-not-broken) or the reactive damaged/detached branch per current AA — do not apply 163 Action A/B.' };
   if (missing.length)
     return { title: 'Additional verification required', approvalAllowed: false, missing, guidance: NEED_MORE };
-  return {
-    title: variant === 'missing' ? 'Missing tag loop — inputs captured for AA branch' : 'Wrong / unreadable tag loop — Article 163 Action A/B inputs captured',
-    approvalAllowed: false, missing: [],
-    guidance: `All captured inputs are present. Open the current AA article and apply its Action A / Action B branch exactly as written there${
-      variant === 'wrong' ? '. Do not import the missing-tag-loop exception-count rule automatically into this branch' : ''}. This tool does not approve the claim.`,
-  };
+
+  if (variant === 'missing') {
+    const eligible = g.customerTier === 'A1' && g.customerTenure === 'mature' && g.pinFlagged === 'no' && g.prevExceptions === 'le3';
+    return eligible
+      ? { title: 'AA 161 — approve under supported branch', approvalAllowed: true, missing: [],
+          guidance: 'A1, mature, non-flagged PIN and relevant exception count ≤ 3: approve under the supported AA 161 branch (verify recorded SA hold status matches the actual complaint). Incident: Return/Exchange → Why is my return rejected/put on hold? → Tag Loop Missing; task RETURN → Return/Exchange Request → Tag Loop Missing.',
+          why: ['AA 161 eligibility inputs all satisfied (A1 + mature + non-flagged + exceptions ≤3).'], rejected: ['Task-only branch rejected: source branch supports approval for this exact input set.'] }
+      : { title: 'AA 161 — task branch', approvalAllowed: false, missing: [],
+          guidance: 'Inputs do not meet the AA 161 approval set: raise/route the applicable task and communicate its actual TAT. Incident: Return/Exchange → Why is my return rejected/put on hold? → Tag Loop Missing; task RETURN → Return/Exchange Request → Tag Loop Missing. Verify queue/status in current AA.',
+          why: ['At least one AA 161 approval input (A1 / mature / non-flagged / exceptions ≤3) is not met.'], rejected: ['Direct approval rejected: approval branch conditions not satisfied.'] };
+  }
+
+  // variant === 'wrong' (AA 163)
+  const special = isSpecialBrand(g.brandGroup) || g.brandSpecial === 'yes';
+  let action: 'A' | 'B';
+  if (special) action = 'A';
+  else if (g.customerTenure === 'early') action = 'A';
+  else if (g.customerTier === 'A2' || g.customerTier === 'A3') action = 'A';
+  else if (g.customerTier === 'A1' && g.pinFlagged === 'yes') action = 'A';
+  else action = 'B'; // Mature A1 non-flagged, non-special brand
+  return action === 'A'
+    ? { title: 'AA 163 — Action A (raise task)', approvalAllowed: false, missing: [],
+        guidance: `Action ${special ? 'A directly for the listed special brands (Nike/Birkenstock/Adidas/Adidas Originals/MLI)' : 'A for this input set'}: raise the task and communicate its actual TAT — no direct approval. Incident: Return/Exchange → Why is my return rejected/put on hold? → Tag Loop Wrong/Unreadable; task RETURN → Return/Exchange Request → Tag Loop Wrong/Unreadable. Generic-policy branch (if applicable): Return/Exchange → Pickup/Exchange serviceability/policy → Return/Exchange serviceability/policy (Item).`,
+        why: ['AA 163 Action A input set (special brand, or Early/New, or Mature A2/A3, or Mature A1 flagged).'],
+        rejected: ['Action B approval rejected for Action A inputs.', 'AA 161 exception-count (≤3) rule not imported into AA 163.'] }
+    : { title: 'AA 163 — Action B', approvalAllowed: true, missing: [],
+        guidance: 'Mature A1, non-flagged PIN, non-special brand: Action B — create and close the task, approve the claim/RID (or create RID then approve) only as authorised in current AA, and communicate pickup/refund DT0002 timelines (stages kept separate). Incident: Return/Exchange → Why is my return rejected/put on hold? → Tag Loop Wrong/Unreadable; task RETURN → Return/Exchange Request → Tag Loop Wrong/Unreadable.',
+        why: ['AA 163 Action B input set (Mature A1 non-flagged, non-special brand, tag attached).'],
+        rejected: ['Task-only Action A rejected: source Action B branch applies to this exact input set.', 'AA 161 exception-count rule not imported.'] };
 }
 
 /** Return cancellation tree (status-driven, from handbook p.14). */

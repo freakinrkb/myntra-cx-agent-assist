@@ -73,3 +73,27 @@ All render inline “verify in current AA” warnings; no values invented.
   by design (§14/§15). Theme/accent/panel-width settings are local preferences only.
 - Two cosmetic fast-refresh lint warnings were resolved; none remain at last run
   except possibly palette-related advisories — build is clean regardless.
+
+## v3.1 addendum — MYNTRA_AGENT_ASSIST_KNOWLEDGE_BASE.md ingested (2026-12-13)
+
+Source supplied by user at ~/Downloads (copy kept in git-ignored knowledge/raw-sources/).
+Sections 1–8 ingested; Appendices A/B treated as older training compilations (precedence
+per KB §8: newer corrections win). Changes:
+- SOP Index rebuilt from §5 crosswalk: **89 entries**, literal backticked titles preserved
+  (e.g. AA 40/41/46/47/48/50/65), ranges remain unverified topics; row 35 ambiguity kept visible.
+- **AA 161** branch implemented (A1+mature+non-flagged+exceptions≤3 ⇒ approve set; else task).
+  **AA 163** Action A/B implemented from KB mapping (special brands Nike/Birkenstock/Adidas/
+  Adidas Originals/MLI → A; attached Early/New, Mature A2/A3, Mature A1 flagged → A;
+  Mature A1 non-flagged → B; detached → AA 162/damaged branch). 161 rule not imported into 163.
+- AA 41 exact incident/task tags; AA 40/65/49/29 titles; seller script (wait for promised
+  date, feedback will be taken); feedback exact tagging; OTP detailed branches.
+- 4 new scenarios (50 total): convenience-fee dispute (AA 29), order cancellation (AA 197),
+  packed-but-delivered status (AA 152–155), outside-window return (AA 144).
+- DT0002: KB partner matrix rows + separate refund-credit stage table (card 5d, netbanking 7d,
+  UPI 1d, MC/SuperCoins/GiftCard 2h(delay 2d), wallet 1d(delay 2d), PayLater 3–5wd, Simpl/LazyPay
+  instant(delay 5d), EMI 7d, NEFT/IMPS 1d) with do-not-merge-stages caveat.
+- §6 fixtures as regression tests (WPR-approved-not-picked routing, jogger correction,
+  auto-task pending wording, tag-number-mismatch search, AA161 flagged-PIN, AA163 matrix).
+- Tests: 96/96 (was 75). Still unverified: queue/status for several branches, exact AA 161/163
+  article titles, L1.5 campaign, GT timeline conflict, complete 338-row index.
+- Deployment prep: relative-base Vite build + relative PWA paths for GitHub Pages subpath hosting.

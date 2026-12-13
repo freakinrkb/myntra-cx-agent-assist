@@ -7,7 +7,7 @@ import { evaluateTree, explainDecision } from '../lib/decision';
 import type { DocProfile } from '../lib/templates';
 import { SCENARIOS } from '../data/scenarios';
 import { SOP_INDEX, searchSop } from '../data/sopIndex';
-import { rulesFor, addBusinessDays, HOLIDAY_LIMITATION } from '../lib/dt0002';
+import { rulesFor, addBusinessDays, HOLIDAY_LIMITATION, CREDIT_RULES, CREDIT_CAVEAT } from '../lib/dt0002';
 import handbook from '../data/handbook.json';
 import { CopyBtn, DocsColumn, TaggingBlock, VerificationBadge } from './panels';
 
@@ -340,6 +340,16 @@ export function TimelineView({ onCopied }: { onCopied: (m: string) => void }) {
         ))}
       </div>
       {rows.length === 0 && <p className="panel">No source rule for that partner combination. It is shown as “Verify in current AA” rather than invented.</p>}
+      <section className="panel" style={{ marginTop: 16 }}>
+        <h3>Refund credit after initiation (KB §4.12 reference)</h3>
+        <p className="inline-warn">{CREDIT_CAVEAT}</p>
+        <dl className="stage-list">
+          {CREDIT_RULES.map((r) => (
+            <div key={r.method}><dt>{r.method}</dt><dd>{r.credit}{r.note ? <span className="muted"> — {r.note}</span> : null}</dd></div>
+          ))}
+        </dl>
+        <p className="fineprint">Conversation-derived reference — verify payment method + live stage in SA/AA. This is information only, never authorisation to handle a Refund skill complaint.</p>
+      </section>
     </section>
   );
 }

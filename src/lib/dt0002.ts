@@ -33,7 +33,50 @@ export const TIMELINE_RULES: TimelineRule[] = [
   { id: 'shadowfax-demo', label: 'Shadowfax closed-box (training demo value)', approved: 'both',
     pickup: 'Verify partner + SA promise', qc: '48h from handover was a training demo figure', initiation: 'Verify in current AA', credit: 'Verify in current AA',
     source: 'Handbook p.12 labels the Shadowfax figure a demo. Verify the live partner rule before quoting.', verified: false },
+  // KB §4.12 / Appendix A p.26 partner matrix (conversation-derived — verify live partner code)
+  { id: 'nonapproved-ek-fkl-ob', label: 'Non-approved — EK/EK_E2E/Ekart Large/FKL open box', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: 'QC+WH+initiation: instant after pickup, delay up to 24h', initiation: 'Included above (verify split in AA)', credit: 'See credit timelines below',
+    source: 'KB §4.12: EK/EK_E2E/Ekart Large/FKL OB instant after pickup, delay 24h.', verified: false },
+  { id: 'nonapproved-delhivery-cb', label: 'Non-approved — Delhivery DE closed box', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: '8 business days', initiation: 'Verify in current AA', credit: 'See credit timelines below',
+    source: 'KB §4.12: Delhivery DE CB 8bd.', verified: false },
+  { id: 'nonapproved-deo-e2e-ob', label: 'Non-approved — DEO / DE_E2E open box (incl. volumetric OB)', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: '48 hours', initiation: 'Verify in current AA', credit: 'See credit timelines below',
+    source: 'KB §4.12: DEO OB 48h; DE_E2E OB 48h; volumetric OB 48h.', verified: false },
+  { id: 'nonapproved-volumetric-cb', label: 'Non-approved — volumetric closed box', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: '8 business days', initiation: 'Verify in current AA', credit: 'See credit timelines below',
+    source: 'KB §4.12: volumetric CB 8bd.', verified: false },
+  { id: 'nonapproved-xpressbees-cb', label: 'Non-approved — Xpressbees closed box', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: '8 business days', initiation: 'Verify in current AA', credit: 'See credit timelines below',
+    source: 'KB §4.12: Xpressbees CB 8bd.', verified: false },
+  { id: 'nonapproved-shadowfax-kb', label: 'Non-approved — Shadowfax OB/CB (KB matrix)', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: '8 business days (OB/CB)', initiation: 'Verify in current AA', credit: 'See credit timelines below',
+    source: 'KB §4.12: Shadowfax OB/CB 8bd. Supersedes the older handbook demo figure for this reference — verify live.', verified: false },
+  { id: 'nonapproved-bdrvp-cb', label: 'Non-approved — BDRVP/Bluedart OB/CB, Nilkamal CB', approved: 'non-approved',
+    pickup: 'Share the SA promise date', qc: '8 business days', initiation: 'Verify in current AA', credit: 'See credit timelines below',
+    source: 'KB §4.12: BDRVP/Bluedart OB/CB 8bd; Nilkamal CB 8bd.', verified: false },
 ];
+
+/**
+ * Refund credit after initiation (KB §4.12, initiation day = day 1 reference).
+ * Kept strictly separate from QC/initiation durations — never add them into one
+ * guaranteed date. Conversation-derived: verify in current AA.
+ */
+export interface CreditRule { method: string; credit: string; note?: string }
+export const CREDIT_RULES: CreditRule[] = [
+  { method: 'Card', credit: '5 days' },
+  { method: 'Netbanking', credit: '7 days' },
+  { method: 'UPI', credit: '1 day', note: 'COD refunds may go to bank via UPI or Myntra Credit as applicable.' },
+  { method: 'Myntra Credit / SuperCoins / Gift Card / LP', credit: '2 hours (delay: 2 days)' },
+  { method: 'Wallet', credit: '1 day (delay: 2 days)' },
+  { method: 'PayLater', credit: '3–5 working days' },
+  { method: 'Simpl', credit: 'Instant (delay: 5 days)' },
+  { method: 'LazyPay', credit: 'Instant (delay: 5 days)' },
+  { method: 'EMI', credit: '7 days' },
+  { method: 'NEFT / IMPS', credit: '1 day' },
+];
+export const CREDIT_CAVEAT =
+  'Reference counts from initiation (day 1). Do NOT combine QC duration with bank credit duration into a single guaranteed date — quote each stage separately and use the actual SA promise for the live case. EORS/BFF/event guidelines override standard timelines.';
 
 export function rulesFor(approved: string, partner: string): TimelineRule[] {
   const p = partner.toLowerCase();

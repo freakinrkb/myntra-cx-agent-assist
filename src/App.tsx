@@ -237,7 +237,7 @@ export default function App() {
                   <tr><td>Myntra_General_and_Returns_Live_Call_Guide.pdf</td><td><strong>Unavailable</strong> — not present; not inspected, not claimed</td><td>—</td></tr>
                   <tr><td>Myntra_CX_Training_Handbook_with_Full_Mock_Calls.pdf</td><td><strong>Unavailable</strong> — represented only via deployed handbook citations</td><td>—</td></tr>
                   <tr><td>Complete “Delivery SOP Answers” conversation</td><td><strong>Unavailable as a file</strong> — only prompt-summarised rules available</td><td>—</td></tr>
-                  <tr><td>Complete AA index (~338 entries)</td><td><strong>Partially supplied</strong> — §14 ranges encoded (29 rows); import the authorised complete index via Knowledge Base → Import Knowledge</td><td>Priority 1–2 only where row+topic given</td></tr>
+                  <tr><td>Complete AA index (~338 entries)</td><td><strong>Partially supplied</strong> — KB §5 crosswalk ingested (89 entries, rows 2–332, literal titles where retained); import the authorised complete ~338-row index via Knowledge Base → Import Knowledge</td><td>Priority 1–2 only where row+topic given</td></tr>
                   <tr><td>Current official AA / Smart Assist</td><td><strong>Not accessed</strong> — by design. Unverified branches say “Verify in current AA”.</td><td>—</td></tr>
                 </tbody></table>
                 <p className="small muted">Machine-readable manifest: <span className="mono">knowledge/source-manifest.json</span> · Raw sources live in git-ignored <span className="mono">knowledge/raw-sources/</span> and are excluded from builds.</p></div>

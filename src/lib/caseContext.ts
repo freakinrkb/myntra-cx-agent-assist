@@ -21,7 +21,12 @@ const FACT_RULES: { re: RegExp; set: (m: RegExpMatchArray) => Record<string, str
   { re: /\bearly\b|\bnew customer\b/i, set: () => ({ customerTenure: 'early' }) },
   { re: /\bnon[-\s]?flagged\b/i, set: () => ({ pinFlagged: 'no' }) },
   { re: /\bflagged\b/i, set: () => ({ pinFlagged: 'yes' }) },
-  { re: /\btag loop (?:mismatch|wrong|galat|unreadable)\b/i, set: () => ({ tagState: 'wrong', tagIssue: 'wrong tag loop' }) },
+  { re: /\btag loop (?:mismatch|wrong|galat|unreadable)\b|\btag (?:loop )?(?:number )?mismatch\b/i, set: () => ({ tagState: 'wrong', tagIssue: 'wrong tag loop' }) },
+  { re: /\bneither (?:item|product|one) (?:was )?collected\b|\bcollected neither\b/i, set: () => ({ physicallyCollected: 'no' }) },
+  { re: /\bNike\b/i, set: () => ({ brandGroup: 'Nike' }) },
+  { re: /\bBirkenstock\b/i, set: () => ({ brandGroup: 'Birkenstock' }) },
+  { re: /\bAdidas(?: Originals)?\b/i, set: () => ({ brandGroup: 'Adidas' }) },
+  { re: /\bMLI\b/, set: () => ({ brandGroup: 'MLI' }) },
   { re: /\btag loop missing\b/i, set: () => ({ tagState: 'missing', tagIssue: 'missing tag loop' }) },
   { re: /\btag (?:is )?detached\b/i, set: () => ({ tagState: 'detached' }) },
   { re: /\bexisting (?:task|complaint|incident)|task already (?:created|exists)|auto[-\s]?task\b/i, set: () => ({ existingComplaint: 'yes', existingTask: 'yes' }) },
@@ -103,7 +108,8 @@ export function suggestIntentScenario(text: string, facts: Record<string, string
   const t = text.toLowerCase();
   if (/\bexchange\b/.test(t)) return 'exchange-cancelled';
   if (facts.physicallyCollected === 'yes' && /refund|paisa|money/.test(t)) return 'refund-pending';
-  if (/tag loop|tagState/.test(t) || facts.tagIssue === 'wrong tag loop') return 'tag-loop-wrong';
+  if ((/tag loop|tagState|tag number mismatch|tag mismatch/.test(t)) || facts.tagIssue === 'wrong tag loop') return 'tag-loop-wrong';
+  if (/approved.*(not picked|pickup pending)|pickup (?:still )?pending/.test(t) && /wpr|return/.test(t)) return 'existing-complaint-followup';
   if (facts.tagIssue === 'missing tag loop') return 'roh-tag-loop-missing';
   if (facts.existingComplaint === 'yes' && /task|complaint/.test(t)) return 'existing-complaint-followup';
   if (/delivered.*(not|nahi)|marked delivered/.test(t)) return 'imd-marked-delivered';

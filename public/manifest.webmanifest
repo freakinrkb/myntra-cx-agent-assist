@@ -2,12 +2,17 @@
   "name": "Myntra CX Agent Assist Workspace",
   "short_name": "CX Agent Assist",
   "description": "Scenario-driven decision support for Myntra General and Returns training. Works offline after install.",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#f4f2ee",
   "theme_color": "#c21847",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
   ]
 }

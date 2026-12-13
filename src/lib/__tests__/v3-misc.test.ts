@@ -13,7 +13,7 @@ describe('platform guarantees (tests 22-30)', () => {
   it('offline PWA service worker present with cache-first shell (25)', () => {
     expect(existsSync('public/sw.js')).toBe(true);
     const sw = readFileSync('public/sw.js', 'utf8');
-    expect(sw).toContain("cx-agent-assist-v1");
+    expect(sw).toMatch(/cx-agent-assist-v\d+/);
     expect(sw).toContain('caches.match');
     expect(existsSync('public/manifest.webmanifest')).toBe(true);
   });
@@ -36,7 +36,7 @@ describe('platform guarantees (tests 22-30)', () => {
   it('missing-source handling: manifest + unverified labels exist (30)', () => {
     const manifest = JSON.parse(readFileSync('knowledge/source-manifest.json', 'utf8')) as { sources: { status: string }[] };
     expect(manifest.sources.some((s) => s.status === 'unavailable')).toBe(true);
-    expect(manifest.sources.some((s) => s.status === 'partial')).toBe(true);
+    expect(manifest.sources.some((s) => s.status === 'crosswalk-supplied' || s.status === 'partial')).toBe(true);
   });
   it('mobile single-column + docs tab rules exist (24)', () => {
     expect(css).toContain('@media (max-width:1023px)');
