@@ -2,6 +2,23 @@ import type { CaseState, Scenario } from './types';
 
 export interface BranchResult {
   title: string; guidance: string; approvalAllowed: boolean; missing: string[];
+  /** v3: why this branch was selected, and why alternatives were rejected. */
+  why?: string[]; rejected?: string[];
+}
+
+/** Explanation layer: derives reasons from the actual captured facts (never invented). */
+export function explainDecision(c: CaseState, s: Scenario, b: BranchResult): { why: string[]; rejected: string[] } {
+  const g = c.conditions; const why: string[] = [...(b.why ?? [])]; const rejected: string[] = [...(b.rejected ?? [])];
+  const has = (k: string, v: string) => g[k] === v;
+  if (has('physicallyCollected', 'yes')) { why.push('Physical collection confirmed → physical-pickup/status branch is in play.'); rejected.push('Ordinary no-pickup / disputed-pickup branch rejected: a completed handover cannot be a disputed non-visit.'); }
+  if (has('physicallyCollected', 'no')) { why.push('Product not physically collected → pickup-side branches remain applicable.'); rejected.push('Refund-pending branch rejected unless the actual intent is a refund claim after collection.'); }
+  if (has('existingComplaint', 'yes')) { why.push('Existing complaint/task present → follow-up branch.'); rejected.push('Fresh complaint creation rejected: duplicate risk; update the existing task instead.'); }
+  if (g.complaintStatus === 'approved') rejected.push('Treating approval as pickup completion rejected: approval ≠ physical pickup.');
+  if (g.complaintStatus === 'declined') rejected.push('Automatic reversal rejected: check reinvestigation eligibility in current AA first.');
+  if (s.treeId === 'tag-wrong' && g.productWithCustomer === 'yes') rejected.push('Missing-tag-loop exception-count rule not imported into the wrong-tag branch (prompt §15).');
+  if (b.missing.length) why.push(`Blocked from approval: ${b.missing.length} mandatory fact(s) unknown — asking only the most decision-critical questions.`);
+  if (!b.approvalAllowed && !b.missing.length) why.push('This tool captures inputs and routes to the live AA branch; it never approves or declines on keyword matching alone.');
+  return { why, rejected };
 }
 
 const NEED_MORE = 'Additional verification required before approval.';

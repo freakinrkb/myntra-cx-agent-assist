@@ -55,6 +55,15 @@ export type ActionId =
   | 'transferInitiated' | 'transferCompleted' | 'callbackArranged' | 'tatCommunicated'
   | 'callDisconnected' | 'redialAttempted';
 
+export type TurnKind = 'new-case' | 'information' | 'correction' | 'intent-change' | 'action-completed' | 'action-requested' | 'question' | 'trainer' | 'qa-feedback';
+export interface CaseTurn {
+  id: string; kind: TurnKind; text: string;
+  extracted: Record<string, string>;
+  addedActions: string[];
+  prevConditions: Record<string, string>;
+  prevActions: ActionId[];
+  prevScenarioId: string;
+}
 export interface CaseState {
   scenarioId: string;
   concern: string;
@@ -68,6 +77,10 @@ export interface CaseState {
   productContext: string;
   manualNotes: { sa?: string; udial?: string; task?: string };
   showTaskPreview: boolean;
+  /** v3 multi-turn context (optional for backward-compatible literals). */
+  turns?: CaseTurn[];
+  facts?: Record<string, string>;
+  uncertainFacts?: string[];
 }
 
 export interface RoutingProfile { skills: string[] } // e.g. ['General','Returns']
